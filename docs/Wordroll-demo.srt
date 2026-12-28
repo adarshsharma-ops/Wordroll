@@ -1,132 +1,152 @@
 1
-00:00:00,190 --> 00:00:02,410
-Wordroll is a password generator.
+00:00:00,180 --> 00:00:01,380
+Another password?
 
 2
-00:00:02,750 --> 00:00:04,230
-It has no built-in vault.
+00:00:01,520 --> 00:00:03,650
+I thought we were going passwordless!
 
 3
-00:00:04,500 --> 00:00:08,230
-Here, it turns six random words
-into a passphrase,
+00:00:03,950 --> 00:00:06,690
+Whenever possible,
+go passwordless with passkeys.
 
 4
-00:00:08,350 --> 00:00:10,660
-with a story to help you remember it.
+00:00:07,160 --> 00:00:09,840
+But what if an app
+still requires a password?
 
 5
-00:00:11,240 --> 00:00:12,380
-See that tiger?
+00:00:10,090 --> 00:00:12,230
+Try a long, unique passphrase.
 
 6
-00:00:12,520 --> 00:00:15,920
+00:00:12,600 --> 00:00:15,590
+Easier for you to remember,
+harder for someone else to guess.
+
+7
+00:00:16,140 --> 00:00:19,390
+Meet Wordroll, a free, offline
+passphrase generator
+
+8
+00:00:19,400 --> 00:00:21,810
+that helps you remember your passwords
+through stories.
+
+9
+00:00:22,240 --> 00:00:23,380
+See that tiger?
+
+10
+00:00:23,520 --> 00:00:26,920
 He's on a train now,
 but your password hasn't changed.
 
-7
-00:00:16,720 --> 00:00:18,280
+11
+00:00:27,720 --> 00:00:29,280
 Okay, let's hide the words.
 
-8
-00:00:18,460 --> 00:00:19,580
+12
+00:00:29,460 --> 00:00:30,580
 What came first?
 
-9
-00:00:19,980 --> 00:00:21,200
+13
+00:00:30,980 --> 00:00:32,200
 Need a hint?
 
-10
-00:00:22,650 --> 00:00:24,000
+14
+00:00:33,650 --> 00:00:35,000
 Tiger...
 
-11
-00:00:24,240 --> 00:00:25,720
+15
+00:00:35,240 --> 00:00:36,720
 then moonlight.
 
-12
-00:00:26,360 --> 00:00:27,730
+16
+00:00:37,360 --> 00:00:38,730
 How many did you get?
 
-13
-00:00:28,100 --> 00:00:29,650
+17
+00:00:39,100 --> 00:00:40,650
 Want a whole sentence?
 
-14
-00:00:29,720 --> 00:00:31,460
+18
+00:00:40,720 --> 00:00:42,460
 Pick from six themes.
 
-15
-00:00:31,520 --> 00:00:34,100
+19
+00:00:42,520 --> 00:00:45,100
 Let's try movie night in English.
 
-16
-00:00:35,040 --> 00:00:36,190
+20
+00:00:46,040 --> 00:00:47,190
 Prefer Hinglish?
 
-17
-00:00:36,220 --> 00:00:39,870
+21
+00:00:47,220 --> 00:00:50,870
 Here's the same idea,
 with a trip from Delhi to Agra.
 
-18
-00:00:40,400 --> 00:00:41,850
+22
+00:00:51,400 --> 00:00:52,850
 Passphrase too long?
 
-19
-00:00:42,050 --> 00:00:44,620
+23
+00:00:53,050 --> 00:00:55,620
 Pick a lower number
 under “Random words”.
 
-20
-00:00:44,850 --> 00:00:47,050
+24
+00:00:55,850 --> 00:00:58,050
 Fewer words are easier to guess.
 
-21
-00:00:47,600 --> 00:00:49,800
+25
+00:00:58,600 --> 00:01:00,800
 Or start with a line of your own.
 
-22
-00:00:50,380 --> 00:00:52,450
+26
+00:01:01,380 --> 00:01:03,450
 This one's about a trip to Goa.
 
-23
-00:00:52,770 --> 00:00:54,460
+27
+00:01:03,770 --> 00:01:05,460
 Let's use the initials.
 
-24
-00:00:55,280 --> 00:00:57,610
+28
+00:01:06,280 --> 00:01:08,610
 Wordroll adds fresh random words.
 
-25
-00:00:58,110 --> 00:01:00,100
+29
+00:01:09,110 --> 00:01:11,100
 Need digits or symbols?
 
-26
-00:01:00,370 --> 00:01:01,790
+30
+00:01:11,370 --> 00:01:12,790
 Under Advanced settings,
 
-27
-00:01:01,860 --> 00:01:04,490
+31
+00:01:12,860 --> 00:01:15,490
 let's add three digits and two symbols.
 
-28
-00:01:05,270 --> 00:01:08,200
+32
+00:01:16,270 --> 00:01:19,200
 You can even choose which symbols to use.
 
-29
-00:01:09,300 --> 00:01:10,700
+33
+00:01:20,300 --> 00:01:21,700
 Still hard to remember?
 
-30
-00:01:10,990 --> 00:01:12,620
+34
+00:01:21,990 --> 00:01:23,620
 Click “Copy password”.
 
-31
-00:01:12,930 --> 00:01:16,290
+35
+00:01:23,930 --> 00:01:27,290
 Then paste it into a password vault
 you trust,
 
-32
-00:01:16,500 --> 00:01:17,810
+36
+00:01:27,500 --> 00:01:28,810
 and save it there.

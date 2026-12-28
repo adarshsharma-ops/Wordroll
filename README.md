@@ -1,12 +1,15 @@
 # Wordroll
 
-**Generate a password, picture the story, then see how much you remember.**
+**Go passwordless when you can.**<br>
+**Go with a passphrase when you can’t.**
 
-Wordroll turns random words into a passphrase you can use as a password wherever it meets the site’s rules. It works in English and Hinglish. Download one HTML file and open it in your browser. The words, sentences and stories are generated on your device, even offline.
+If an app offers a [passkey](https://www.cyber.gov.au/publication/personal-cyber-security-handbook/use-passkeys), you can sign in without typing a password. If the app still requires a password, try a [long, unique passphrase](https://www.cyber.gov.au/publication/personal-cyber-security-handbook/use-unique-and-strong-passwords-where-the-use-of-passkeys-is-unavailable). It’s a password made of several words.
 
-[**Download Wordroll.html**](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.1.0/Wordroll.html) · [78-second narrated demo](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.1.0/Wordroll-demo.mp4) · [English captions](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.1.0/Wordroll-demo.srt) · [Transcript](docs/walkthrough.md) · [Security and privacy](SECURITY.md)
+Wordroll is a free, offline password generator. It picks random words and turns them into a short story to help you remember them in order. Choose English or Hinglish, then adjust the length, digits and symbols to fit the app’s rules.
 
-[![Download the narrated demo. Wordroll shows a six-word password and a memory story with the words highlighted in order.](docs/preview.jpg)](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.1.0/Wordroll-demo.mp4)
+[**Download Wordroll.html**](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.1.0/Wordroll.html) · [89-second narrated demo (MP4)](https://raw.githubusercontent.com/adarshsharma-ops/Wordroll/main/docs/Wordroll-demo.mp4) · [English captions](https://raw.githubusercontent.com/adarshsharma-ops/Wordroll/main/docs/Wordroll-demo.srt) · [Transcript](docs/walkthrough.md) · [Security and privacy](SECURITY.md)
+
+[![Download the demo. Use a passkey when available. When a password is required, Wordroll shows a six-word passphrase.](docs/preview.jpg)](https://raw.githubusercontent.com/adarshsharma-ops/Wordroll/main/docs/Wordroll-demo.mp4)
 
 > **Wordroll has no vault.** It keeps no password history and cannot recover a password for you. To keep a copy, choose **Copy password**, then paste it into a trusted password manager and save it there. Your device may retain or sync copied text.
 >
@@ -14,11 +17,15 @@ Wordroll turns random words into a passphrase you can use as a password wherever
 
 ## Why we built it
 
-Different apps have different password rules. Even when you can use a phrase, remembering the words in the right order can be tricky. Try this example from the demo.
+“Another password? I thought we were going passwordless!”
+
+One app wants a capital letter. Another wants two symbols. Each account needs a different password, and coming up with one you can remember is hard. What if you could picture it instead?
+
+Try this scene from the demo.
 
 A **tiger** steals a jar of **moonlight**. You chase it past an **umbrella** and into a cloud of **sugar**. You throw a **kite**, and the tiger turns into a **rocket**. Now look away and try to recall the six words.
 
-Wordroll picks the words first, then uses built-in rules to make a scene. Because the story contains the password words, we deliberately kept both steps on the device. There’s no online AI service, backend, account or analytics.
+Wordroll picks the words first, then uses built-in rules to make a scene. Because the story contains the password words, we deliberately kept both steps on the device. Wordroll runs in a single HTML file without an AI model, server or account. It collects no analytics.
 
 ## Try it in a minute
 
