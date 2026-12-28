@@ -4,9 +4,9 @@
 
 Wordroll is a single HTML file for English and Hinglish. It works offline in a browser. There’s no account, server, AI model or installation step.
 
-[**Download Wordroll.html**](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.0.0/Wordroll.html) · [60-second demo (MP4)](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.0.0/Wordroll-demo.mp4) · [Demo transcript](docs/walkthrough.md) · [Security and privacy](SECURITY.md)
+[**Download Wordroll.html**](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.0.0/Wordroll.html) · [60-second narrated demo (MP4)](https://raw.githubusercontent.com/adarshsharma-ops/Wordroll/main/docs/Wordroll-demo.mp4) · [English captions (SRT)](https://raw.githubusercontent.com/adarshsharma-ops/Wordroll/main/docs/Wordroll-demo.srt) · [Demo transcript](docs/walkthrough.md) · [Security and privacy](SECURITY.md)
 
-[![Download the one-minute demo. A sample English passphrase appears above a story with the same six words highlighted.](docs/preview.jpg)](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.0.0/Wordroll-demo.mp4)
+[![Watch the narrated demo. Wordroll generates a six-word password and highlights the same words in a story.](docs/preview.jpg)](https://raw.githubusercontent.com/adarshsharma-ops/Wordroll/main/docs/Wordroll-demo.mp4)
 
 > **Use fresh passwords.** The examples in this repository and video are public. Never use them for an account. Treat the memory story as carefully as the password.
 
@@ -30,12 +30,14 @@ The words come first. Wordroll builds a scene around them using local grammar ru
 
 | What you want | Where to find it |
 | --- | --- |
-| An exact number of random words | Pick **3–10** under **Random words**. This switches to Custom. In Hinglish, **Auto** brings back the previous pattern. |
+| A shorter passphrase | Pick a lower number under **Random words** (3–10). Wordroll generates a new passphrase. Fewer words are easier to guess. In Hinglish, **Auto** brings back the previous pattern. |
 | A familiar starting point | **Use my own lines** accepts one or two made-up lines. Add initials, two words or a full line, or keep the text as a separate clue. Personal words are extra. |
 | A specific format | **Advanced settings** starts open. Choose a separator or add a digit. Capitalization appears where supported. Collapse the section to hide settings and detailed estimates. |
 | A longer sentence | **Hinglish → Stronger** adds another person and a time. Check your site’s character and length limits before using a sentence. |
 
-**Easy, three-word and line-only outputs are for trying the experience.** Start with Balanced or Stronger for important accounts. Use a unique password for each account. Wordroll cannot recover a lost password. A password manager is still useful for generating, storing and filling credentials.
+**Easy, three-word and line-only outputs are for trying the experience.** Start with Balanced or Stronger for important accounts. Use a unique password for each account.
+
+**Wordroll has no built-in vault.** It can’t save or recover a password for you. To keep a copy, select **Copy password**, then paste it into a password manager you trust and save it there.
 
 ## How Wordroll compares
 

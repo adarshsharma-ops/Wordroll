@@ -1,0 +1,104 @@
+1
+00:00:00,190 --> 00:00:02,410
+Wordroll is a password generator.
+
+2
+00:00:02,750 --> 00:00:04,230
+It has no built-in vault.
+
+3
+00:00:04,500 --> 00:00:08,230
+Here, it turns six random words
+into a passphrase,
+
+4
+00:00:08,350 --> 00:00:10,660
+with a story to help you remember it.
+
+5
+00:00:11,240 --> 00:00:12,380
+See that tiger?
+
+6
+00:00:12,520 --> 00:00:15,920
+He's on a train now,
+but your password hasn't changed.
+
+7
+00:00:16,720 --> 00:00:18,280
+Okay, let's hide the words.
+
+8
+00:00:18,460 --> 00:00:19,580
+What came first?
+
+9
+00:00:19,980 --> 00:00:21,200
+Need a hint?
+
+10
+00:00:22,650 --> 00:00:24,000
+Tiger...
+
+11
+00:00:24,240 --> 00:00:25,720
+then moonlight.
+
+12
+00:00:26,360 --> 00:00:27,730
+How many did you get?
+
+13
+00:00:28,540 --> 00:00:29,690
+Prefer Hinglish?
+
+14
+00:00:29,720 --> 00:00:33,370
+Here's the same idea,
+with a trip from Delhi to Agra.
+
+15
+00:00:33,900 --> 00:00:35,350
+Passphrase too long?
+
+16
+00:00:35,550 --> 00:00:38,120
+Pick a lower number
+under “Random words”.
+
+17
+00:00:38,350 --> 00:00:40,550
+Fewer words are easier to guess.
+
+18
+00:00:41,100 --> 00:00:43,300
+Or start with a line of your own.
+
+19
+00:00:43,880 --> 00:00:45,950
+This one's about a trip to Goa.
+
+20
+00:00:46,270 --> 00:00:47,960
+Let's use the initials.
+
+21
+00:00:48,780 --> 00:00:51,110
+Wordroll adds fresh random words.
+
+22
+00:00:51,300 --> 00:00:52,700
+Still hard to remember?
+
+23
+00:00:52,990 --> 00:00:54,620
+Click “Copy password”.
+
+24
+00:00:54,930 --> 00:00:58,290
+Then paste it into a password vault
+you trust,
+
+25
+00:00:58,500 --> 00:00:59,810
+and save it there.

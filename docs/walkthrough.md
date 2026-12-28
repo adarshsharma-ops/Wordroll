@@ -1,18 +1,19 @@
 # Wordroll demo transcript
 
-[Download the 60-second video](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.0.0/Wordroll-demo.mp4) · [Return to the guide](../README.md)
+[60-second narrated demo (MP4)](https://raw.githubusercontent.com/adarshsharma-ops/Wordroll/main/docs/Wordroll-demo.mp4) · [English captions (SRT)](https://raw.githubusercontent.com/adarshsharma-ops/Wordroll/main/docs/Wordroll-demo.srt) · [Return to the guide](../README.md)
 
-The silent, captioned recording uses staged examples in an isolated, offline browser. The recording session supplied sample selections for repeatable scenes. The distributed app uses Web Crypto. Never use a password or story you see here.
+The demo uses staged examples in an isolated, offline browser with a simulated clipboard. The downloadable app uses the browser’s Web Crypto API to make fresh selections. Never use these public examples for an account.
 
-| Time | What happens on screen |
-| --- | --- |
-| 0:00 | **A password to remember.** Can you recall six random words in order? The first example pictures a panda trading a violin on a pirate ship. |
-| 0:04 | **Picture the story.** Generate another draws six words. A tiger steals moonlight, the chase passes an umbrella, and a kite turns the thief into a rocket. The story highlights each word in sequence. |
-| 0:11 | **New story. Same words.** Change story moves the same six words to a train scene. The password stays the same. |
-| 0:16 | **Hide the words.** Practice remembering hides the password and story. Show clues displays a story with numbered gaps. |
-| 0:22 | **Reveal one at a time.** Reveal next shows the first word, then the second. Show all brings back the full phrase. |
-| 0:28 | **Prefer Hinglish?** The language changes to Hinglish. Balanced uses a travel sentence about going from Delhi to Agra. A café order is also available. |
-| 0:34 | **Pick your word count.** Selecting 3 gives exactly three words and a warning. Auto restores the sentence. |
-| 0:41 | **Start with your own line.** The example uses “Chalo Goa chalein” (“Let’s go to Goa”). The editor offers initials, two words, the full line or a memory clue. |
-| 0:49 | **A familiar beginning.** Initials adds “CGc” to a newly generated trip. Personal text adds no credit to the randomness estimate. |
-| 0:54 | **One file. Fully offline.** Download Wordroll.html and open the saved file in a browser. No account, AI model or internet connection is required to use it. |
+| Time | Narration | On screen |
+| --- | --- | --- |
+| 0:00 | Wordroll is a password generator. It has no built-in vault. | The English example starts with six words and a memory story. Wordroll doesn’t save passwords. |
+| 0:04 | Here, it turns six random words into a passphrase, with a story to help you remember it. | **Generate another** picks six new words. A tiger steals moonlight and the chase begins. The story highlights the words in order. |
+| 0:11 | See that tiger? He's on a train now, but your password hasn't changed. | **Change story** puts the same words in a different scene. |
+| 0:16 | Okay, let's hide the words. What came first? Need a hint? | **Practice remembering** hides the phrase and story. **Show clues** brings back the story with numbered gaps. |
+| 0:22 | Tiger... then moonlight. How many did you get? | **Reveal next** fills one gap at a time. **Show all** reveals the whole phrase. |
+| 0:28 | Prefer Hinglish? Here's the same idea, with a trip from Delhi to Agra. | **Hinglish → Balanced → Auto** creates a travel sentence. |
+| 0:34 | Passphrase too long? Pick a lower number under “Random words”. Fewer words are easier to guess. | The **Random words** menu changes from 6 to 3. Wordroll generates a new, shorter example. **Auto** restores the sentence pattern. |
+| 0:41 | Or start with a line of your own. This one's about a trip to Goa. Let's use the initials. | **Use my own lines** opens the editor. The example is “Chalo Goa chalein” (“Let’s go to Goa”). |
+| 0:49 | Wordroll adds fresh random words. | **Initials** puts “CGc” before the new travel sentence. |
+| 0:51 | Still hard to remember? Click “Copy password”. | The button changes to **Copied**. This copies the password to the clipboard. |
+| 0:55 | Then paste it into a password vault you trust, and save it there. | The closing screen explains how to save the password in a separate password manager and where to download Wordroll. |
