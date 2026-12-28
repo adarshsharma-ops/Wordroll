@@ -10,7 +10,7 @@ node --test tests/wordroll.test.mjs
 
 If the test cannot find your browser, set `CHROME_BIN` to its executable path. The test starts a temporary headless browser profile with extensions disabled, uses a private debugging pipe, simulates an offline connection and removes its temporary profile on exit.
 
-The checks cover the content policy, the English word and tag counts, and browser interactions at 320, 390 and 1,150 pixels. They try all exact Hinglish counts and both sentence themes, switch stories, practice recall, check a personal prefix, simulate clipboard writes and check behavior when the random source fails. The page must request only its local HTML file.
+The checks cover the content policy, the English word and tag counts, and browser interactions at 320, 390 and 1,150 pixels. They cover all six themes in both languages, sentence and exact-count modes, personal lines, multiple digits and symbols, allowed-symbol validation and the possibility counts. They also check that recall hides the ending, simulate clipboard writes and verify behavior when the random source fails. The page must request only its local HTML file.
 
 These are regression checks. They do not measure memorability, certify security or test every browser.
 

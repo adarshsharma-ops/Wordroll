@@ -2,7 +2,7 @@
 <html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WjSkOMJFuRbQ2R4oQ4+xSU4aGtK/BXLWW/m3yaEfjjo='; style-src 'sha256-gyOBZpl19K0cLID1CnYX2cCk5hCZje3NMKlbmnUqiLY='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-To8jOtrbKPZVtiy4RvFM6pEX7ItQQfA3DCCKkDcYFVc='; style-src 'sha256-VtWCSERUqNprtkvp+KM3leEs5iZkoVJfEcVAjypt1b8='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Wordroll · Offline passphrase generator</title>
@@ -56,7 +56,7 @@ h2 svg {width:22px;height:22px}
 .pickers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 11px;margin:17px 0 0;align-items:end}
 .pickers>div:first-child {grid-column:1/-1}
 .pickers select {padding-inline:10px 25px;background-position:calc(100% - 16px) center,calc(100% - 10px) center}
-#themeField {grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#themeField {grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:7px}
 #theme {width:61%;margin:0}
 .language,.modePicker {display:grid;background:#eff2eb;gap:4px;padding:4px;border-radius:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
 .language button,.modePicker button,#wordChoices button {transition:none}
@@ -85,10 +85,21 @@ summary svg {width:17px;height:17px}
 details[open] summary svg {transform:rotate(180deg)}
 #advanced {margin-top:16px;padding-top:6px}
 #advanced[open] {padding-bottom:7px}
-.settings {display:grid;gap:7px;margin-top:5px}
+.settings {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:5px}
 #separatorField {display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:450}
 #sep {width:62%;margin:0;min-height:44px;padding-left:9px;font-size:14px}
-.checks label {display:flex;align-items:center;min-height:37px;cursor:pointer;font-size:14px;gap:10px}
+.extras {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;align-items:end}
+.extras label,#symbolOptions label {font-size:13px;font-weight:550}
+.extras select {margin-top:5px;min-height:44px;padding-left:10px}
+#symbolOptions {min-width:0}
+#allowedSymbols {font:16px/1.4 var(--mono);letter-spacing:1px;width:100%;display:block;border-radius:11px;border:1px solid #c9d4c8;padding:10px 12px}
+#allowedSymbols[aria-invalid=true] {border-color:#ae4b2d}
+#resetSymbols {color:var(--accent);padding:0 3px;min-height:36px;font-size:13px}
+#resetSymbols:hover {text-decoration:underline}
+#symbolHelp,#symbolError {color:var(--quiet);font-size:13px;margin-top:5px}
+#symbolError {color:#923519}
+#capsField {display:flex;align-items:center;min-height:37px;cursor:pointer;font-size:14px;gap:10px}
+mark.ending {font:600 .93em/1.45 var(--mono);letter-spacing:.02em}
 input[type=checkbox] {accent-color:var(--pine);width:19px;height:19px;margin:0}
 #space {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;margin-top:20px;border-top:1px solid #456459;padding-top:15px;font-size:13px;color:#c2d6cb}
 #space>div:last-child {text-align:right}
@@ -208,6 +219,12 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
   .controls button svg {width:17px;height:17px}
   .lineArrow {display:none}
 }
+@media(min-width:791px) and (max-width:1000px){
+  #themeField {gap:5px}
+  #theme,#sep {font-size:14px;padding-inline:8px 22px;background-position:calc(100% - 14px) center,calc(100% - 8px) center}
+  .extras {gap:7px}
+  .extras label {font-size:12px}
+}
 @media(max-width:790px){
   :root {--radius:18px}
   main {width:calc(100% - 32px);max-width:630px}
@@ -226,9 +243,7 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
   .pickers {margin:0;grid-template-columns:1.35fr 1fr;gap:12px}
   .pickers>div:first-child,#themeField {grid-column:auto}
   #themeField {display:block}
-  #theme {width:100%;margin-top:5px}
-  .pickers:has(#themeField[hidden]) #countField {grid-column:1/-1;display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:12px}
-  .pickers:has(#themeField[hidden]) #count {height:46px;min-height:44px;margin:0}
+  #theme {width:100%;margin-top:5px;font-size:14px}
   .language,.pickers select {margin-top:5px}
   .pickers select {height:50px}
   .lineTools {margin-top:12px;display:flex;gap:6px;align-items:center}
@@ -245,17 +260,14 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
   .settings {grid-template-columns:minmax(0,1fr);gap:3px;margin-top:0}
   #separatorField {font-size:14px}
   #sep {font-size:16px;width:56%}
-  .checks {display:flex;justify-content:space-between;gap:9px}
-  .checks label {min-height:44px;gap:7px;font-size:13px}
-  .checks input {flex:none}
+  #capsField {min-height:44px;gap:7px;font-size:13px}
+  .extras {margin-top:6px}
+  .extras select {font-size:16px}
   #space {font-size:12px;margin-top:15px;padding-top:12px}
   #space strong {font-size:13px}
   .workspace:has(#advanced:not([open])) .board {padding-bottom:18px}
   .workspace:has(#advanced[open]) .board:has(#space:not([hidden])) {padding-bottom:16px}
-  .settings:has(#capsField[hidden]) {grid-template-columns:1fr 1fr;gap:14px;align-items:end}
-  .settings:has(#capsField[hidden]) #separatorField {display:block;font-size:13px}
-  .settings:has(#capsField[hidden]) #sep {width:100%;margin-top:4px;font-size:14px;padding-right:22px;background-position:calc(100% - 14px) center,calc(100% - 8px) center}
-  .settings:has(#capsField[hidden]) .checks {justify-content:center}
+  #resetSymbols {min-height:42px}
   #modeHint {font-size:13px}
   .board {padding:13px 21px 21px}
   #phrase {font-size:23px;line-height:1.45;margin:9px 0 13px}
@@ -284,7 +296,7 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
   .flight {display:block;width:25%;right:0;top:calc(50% - 26px);margin:0}
   .options {padding:14px 15px 3px}
   .language {padding:3px;gap:1px}
-  .pickers,.pickers:has(#themeField[hidden]) #countField {grid-template-columns:1.34fr 1fr;gap:9px}
+  .pickers {grid-template-columns:1.34fr 1fr;gap:9px}
   .pickers select {height:50px;padding-left:10px}
   .language button {font-size:13px;padding:0 2px}
   .lineTools {margin-top:11px}
@@ -317,17 +329,14 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
 @media(max-width:375px){
   main {width:calc(100% - 20px)}
   .offline svg,#newStory svg,.controls button svg {display:none}
-  .pickers,.pickers:has(#themeField[hidden]) #countField {grid-template-columns:1.18fr 1fr}
+  .pickers {grid-template-columns:1.18fr 1fr}
   .language button {font-size:12px}
   .options,.board,#story {padding-inline:12px}
   .pickers select {padding-left:7px;padding-right:22px;background-position:calc(100% - 14px) center,calc(100% - 8px) center}
   #phrase,#phrase.compact {font-size:19px}
   .stats {gap:7px}
-  .settings {grid-template-columns:1fr}
-  .settings:has(#capsField[hidden]) {grid-template-columns:1.2fr 1fr;gap:9px}
-  .settings:has(#capsField[hidden]) #sep {padding-left:7px}
-  .checks label {font-size:12px}
-  .checks {gap:5px}
+  #sep {padding-left:7px;font-size:14px}
+  .extras label {font-size:12px}
   #strength::after {margin-left:0}
   .fullConfig #extra {font-size:15px}
   #editLines.active .lineArrow,#editLines.active .lineIcon {display:none}
@@ -391,7 +400,15 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
     </select></div>
   </div>
   <label class="field" id="countField">Random words<select id="count" aria-describedby="modeHint" autocomplete="off"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
-  <label class="field" id="themeField" hidden>Theme<select id="theme" autocomplete="off"><option value="trip">Travel</option><option value="meal">Café order</option></select></label>
+  <label class="field" id="themeField"><span id="themeTitle">Story theme</span><select id="theme" autocomplete="off" aria-describedby="modeHint">
+    <option value="any">Surprise me</option>
+    <option value="trip">Travel</option>
+    <option value="meal">Café order</option>
+    <option value="movie">Movie night</option>
+    <option value="cricket">Cricket</option>
+    <option value="picnic">Picnic</option>
+    <option value="concert">Concert</option>
+  </select></label>
 </div>
 
     <p id="modeHint" hidden></p>
@@ -412,10 +429,20 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
       <summary aria-controls="space">Advanced settings <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
       <section class="settings" aria-label="Passphrase settings">
   <label class="field" id="separatorField">Separator<select id="sep" autocomplete="off"><option value=" ">Space</option><option value="-">Hyphen (-)</option><option value=".">Period (.)</option><option value="_">Underscore (_)</option><option value="!">Exclamation (!)</option></select></label>
-  <div class="checks">
-    <label id="capsField"><input id="caps" type="checkbox" autocomplete="off">Capitalize first letter</label>
-    <label><input id="digit" type="checkbox" autocomplete="off">Add a random digit</label>
+  <div class="extras">
+    <label class="field">Random digits<select id="digit" autocomplete="off"><option value="0">None</option></select></label>
+    <label class="field">Special characters<select id="symbols" autocomplete="off" aria-controls="symbolOptions"><option value="0">None</option></select></label>
   </div>
+  <div id="symbolOptions" hidden>
+    <div class="row">
+      <label class="field" for="allowedSymbols">Allowed symbols</label>
+      <button id="resetSymbols" type="button" aria-label="Reset allowed symbols to defaults">Reset</button>
+    </div>
+    <input id="allowedSymbols" type="text" value="!@#$%&amp;*?" dir="ltr" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-describedby="symbolHelp symbolError">
+    <p id="symbolHelp">Keep only symbols the site accepts.</p>
+    <p id="symbolError" role="alert" hidden>Enter at least one symbol like ! or #. Leave out letters, numbers and spaces.</p>
+  </div>
+  <label id="capsField"><input id="caps" type="checkbox" autocomplete="off">Capitalize first letter</label>
 </section>
     </details>
   </section>
@@ -502,16 +529,23 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
   <div class="dialogHeader"><h2 id="helpTitle">How Wordroll works</h2><button id="closeHelp" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
   <p>Choose a language and complexity. Wordroll generates a password instantly. Follow the highlighted words through the story, then hide them to practice.</p>
   <details id="privacyInfo"><summary>Privacy &amp; clipboard</summary>  <p>Wordroll works offline, without an AI model or a server. It keeps the current phrase and story in memory and hides both when you switch tabs. Clear removes them from the page. It cannot recover previous phrases. Use a different phrase for each account.</p>  <p><strong>Copy password</strong> sends the password to your system clipboard, which may keep history or sync with other devices. Clear does not erase the clipboard. For local use only, type the phrase directly and use a trusted browser without extensions that read page content.</p></details>
-  <details><summary>How to use your own lines</summary>  <p>Select <strong>Use my own lines</strong> to include your full line, initials or two words. Full line keeps spelling and word order, joining the words with your selected separator. Choose how many random words to add, or select None to use your line alone. It accepts Roman Hindi and English without translating. Clue only shows your text alongside the story and leaves it out of the password. Only fresh random choices and the optional digit count toward the strength estimate.</p>  <p><strong>Generate another</strong> keeps your lines and draws fresh random details. If you add random words or a digit, retyping the same lines cannot recover the password. <strong>Remove my lines</strong> generates a fresh password without your lines. <strong>Clear</strong> discards both the password and your lines.</p></details>
-  <details><summary>Stories &amp; practice</summary>  <p>The story uses built-in grammar rules and five scenes. It adapts to the random words, so some sentences sound unusual. Choose <strong>Change story</strong> for a new scene with the same password. If you add a digit, the last highlight is the digit to append to the final word.</p>  <p>Keep the story as private as the phrase. <strong>Practice remembering</strong> hides both. <strong>Show clues</strong> brings back the story with numbered gaps. In Hinglish sentences, include the connecting words too. They stay visible as hints.</p></details>
-  <details><summary>English &amp; Hinglish passwords</summary>  <p>Changing the language, complexity, word count or theme creates a new password. Wordroll picks words with your browser’s cryptographic random number generator. English uses the 7,776-word EFF list. Easy English draws three shorter words, each at most five letters long. Repeats are possible.</p>  <p>Hinglish uses Hindi in Roman letters alongside English. Easy uses three lists of 128 entries each. Balanced turns a date, two names and a trip or food order into a sentence. Stronger adds a time and one more person. All venue names are invented. Choose <strong>Auto</strong> in Random words to use these patterns. Pick any number from 3 to 10 for exactly that many separate words. This switches complexity to Custom. If you use your own lines, any words or initials you add come first and are extra.</p>  <p>Sentence passwords can exceed 100 characters. Check the length and allowed characters where you plan to use one. Stronger Hinglish sentences contain a time with a colon.</p></details>
-  <details><summary>How strength is estimated</summary>  <p>When <strong>Advanced settings</strong> is open, the password panel shows how many passwords are possible. Wordroll multiplies the available choices for each detail in your selected pattern, accounting for options already used. An optional digit multiplies it by ten. The bit count measures that randomness. Fixed words, personal lines, capitalization and separators earn no extra bits.</p><p>Wordroll marks a password as strong when its random choices offer at least as many possibilities as six random words from the full English list. Personal text is treated as known. The estimate cannot predict how a site will store your password.</p>  <p>For sentence counts, Wordroll uses 365 calendar dates and, in Stronger, 840 times from 8 am to 9:59 pm. It selects distinct names from 512, distinct stops from 128 destinations for trips, or three distinct dishes from 256 menu items for orders. Venues combine a descriptor, a noun and a venue type. The two stays on a trip have different types.</p></details>
+  <details><summary>Digits &amp; special characters</summary>
+    <p>In <strong>Advanced settings</strong>, choose how many random digits and special characters to add. Each can be None or 1–10. Wordroll adds the digits first and the symbols second, right after the final word. Changing these settings keeps the words.</p>
+    <p>When you choose special characters, edit <strong>Allowed symbols</strong> to match the site. Enter keyboard punctuation together, without spaces. A symbol can repeat. Reset restores the default choices. This only affects the new ending. Separators, dates, times and your own words can contain other characters.</p>
+  </details>
+  <details><summary>How to use your own lines</summary>  <p>Select <strong>Use my own lines</strong> to include your full line, initials or two words. Full line keeps spelling and word order, joining the words with your selected separator. Choose how many random words to add, or select None to use your line alone. It accepts Roman Hindi and English without translating. Clue only shows your text alongside the story and leaves it out of the password. The estimate only counts fresh random choices.</p>  <p><strong>Generate another</strong> keeps your lines and draws fresh random details. Retyping your lines cannot recover randomly chosen words, digits or symbols. <strong>Remove my lines</strong> generates a fresh password without your lines. <strong>Clear</strong> discards both the password and your lines.</p></details>
+  <details><summary>Stories &amp; practice</summary>  <p>The story uses built-in grammar rules and five scenes. It adapts to the random words, so some sentences sound unusual. Choose <strong>Change story</strong> for a new scene with the same password. If you add digits or symbols, the last highlight shows the whole ending to append to the final word.</p>  <p>Keep the story as private as the phrase. <strong>Practice remembering</strong> hides both. <strong>Show clues</strong> brings back the story with numbered gaps. In sentences, include the connecting words too. They stay visible as hints.</p></details>
+  <details><summary>English &amp; Hinglish passwords</summary>  <p>Changing the language, complexity or word count creates a new password. For a themed password choose <strong>Sentence</strong> under Random words in English, or <strong>Auto</strong> with Balanced or Stronger in Hinglish. Changing <strong>Theme</strong> then generates a new sentence. With Easy or an exact word count, <strong>Story theme</strong> changes the scene and keeps the password. Wordroll picks words with your browser’s cryptographic random number generator. English uses the 7,776-word EFF list. Easy English draws three shorter words, each at most five letters long. Repeats are possible.</p>  <p>Hinglish uses Hindi in Roman letters alongside English. Easy uses three lists of 128 entries each. Balanced builds a sentence using a date, two names and a themed plan. Choose Travel, Café order, Movie night, Cricket, Picnic or Concert. Stronger adds a time and one more person. All venue names are invented. Choose <strong>Auto</strong> in Random words to use these patterns. Pick any number from 3 to 10 for exactly that many separate words. This switches complexity to Custom. If you use your own lines, any words or initials you add come first and are extra.</p>  <p>Sentence passwords can exceed 100 characters. Check the length and allowed characters where you plan to use one. Stronger sentences contain a time with a colon.</p></details>
+  <details><summary>How strength is estimated</summary>  <p>When <strong>Advanced settings</strong> is open, the password panel shows how many passwords are possible. Wordroll multiplies the available choices for each detail in your selected pattern, accounting for options already used. Each added digit multiplies the count by ten. Each added symbol multiplies it by the number of distinct allowed symbols. The bit count measures that randomness. Fixed words, personal lines, capitalization and separators earn no extra bits.</p><p>The Strong label compares the generated words or sentence with six random words from the full English list, before any added digits or symbols. Personal text is treated as known. The estimate cannot predict how a site will store your password.</p>  <p>For sentence counts, Wordroll uses 365 calendar dates and, in Stronger, 840 times from 8 am to 9:59 pm. It selects distinct names from 512, distinct stops from 128 destinations for trips, or three distinct dishes from 256 menu items for orders. Other outings use a city, a café, a snack and an activity venue. Venues combine a descriptor, a noun and a venue type. The two stays on a trip have different types.</p></details>
   <details id="sourceInfo"><summary>Word list &amp; license</summary>  <small>Word list adapted from the Electronic Frontier Foundation’s Long Wordlist, with dice codes removed. Source &nbsp; www.eff.org/dice &nbsp; · &nbsp; CC BY 4.0 &nbsp; creativecommons.org/licenses/by/4.0/</small></details>
 </dialog>
 <script>
 "use strict";
 (() => {
   const $ = id => document.getElementById(id);
+  for (const id of ["digit", "symbols"]) {
+    for (let n = 1; n <= 10; n++) $(id).add(new Option(String(n), String(n)));
+  }
   // Electronic Frontier Foundation, Long Wordlist, CC BY 4.0.
   // https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt
   // https://creativecommons.org/licenses/by/4.0/  Dice codes removed.
@@ -1260,7 +1294,45 @@ NHHUUAAANIUMANUAHAUAHANAXVUNMHANIANANUAHAADUAXNXNAANMXNHAUMUIMXXIXXNIUMDNAVAHXNN
   }
 
   let personal = null;
-  let words = [], digit = "", revealed = null;
+  let words = [], digits = "", symbols = "", revealed = null;
+  const endingText = () => digits + symbols;
+  const digitCount = () => Number($("digit").value);
+  const symbolCount = () => Number($("symbols").value);
+  const symbolPool = () => [...new Set($("allowedSymbols").value)].join("");
+  // Printable ASCII punctuation only. Separators and personal text are independent.
+  const validPool = () => /^[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]+$/.test($("allowedSymbols").value);
+
+  const invalidSymbols = () => symbolCount() > 0 && !validPool();
+  function updateSymbolField() {
+    if (!symbolCount() && !validPool()) $("allowedSymbols").value = $("allowedSymbols").defaultValue;
+    const invalid = invalidSymbols();
+    $("symbolOptions").hidden = !symbolCount();
+    $("allowedSymbols").setAttribute("aria-invalid", String(invalid));
+    $("symbolError").hidden = !invalid;
+    $("symbolHelp").hidden = invalid;
+    $("allowedSymbols").disabled = !symbolCount();
+  }
+  function sampleCharacters(pool, count) {
+    if (!Number.isInteger(count) || count < 0 || count > 10 || (count && !pool.length)) throw new Error();
+    return Array.from({length:count}, () => pool[randomIndex(pool.length)]).join("");
+  }
+  function drawEnding(changed) {
+    if (changed !== "symbols") digits = sampleCharacters("0123456789", digitCount());
+    if (changed !== "digit") symbols = invalidSymbols() ? "" : sampleCharacters(symbolPool(), symbolCount());
+  }
+  function changeEnding(kind) {
+    updateSymbolField();
+    if (words.length || personal?.prefix.length) {
+      try {
+        drawEnding(kind);
+      } catch {
+        clearPhrase(randomnessError);
+        return;
+      }
+    }
+    render();
+  }
+  const randomnessError = "Could not generate a secure phrase. Try a current browser with Web Crypto enabled.";
   let revision = 0, timer;
   const sceneCount = 5;
   let scene = 0, clues = false;
@@ -1403,12 +1475,27 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     const hour = 8 + Math.floor(i / 60);
     return (hour % 12 || 12) + ":" + String(i%60).padStart(2,"0") + (hour < 12 ? "am" : "pm");
   });
-  const sentenceValid = [names,menu,descriptors,icons,stays,cafes,dates,times].every(pool =>
+  // An outing includes a café stop followed by a place and an activity.
+  const snacks = ("Popcorn Samosa Sandwich Pizza Burger Cake Muffin Cookie Brownie Donut Chai Coffee " +
+    "Juice Soda Lassi Shake Lemonade IceCream Kulfi Dosa Roll Toast Pasta Waffle Kebab Pakora " +
+    "Paratha Chaat PavBhaji VadaPav Dhokla Biryani").split(" ");
+  const outings = {
+    movie: {venues:["Cinema","Multiplex","Theatre","Talkies","Screens","Cineplex"], action:"mein film dekhi", english:"before a movie at",
+      image:"Popcorn ka ek daana screen par chaand ban gaya!"},
+    cricket: {venues:["Ground","Stadium","Oval","Park","Club","Academy"], action:"mein cricket khela", english:"before playing cricket at",
+      image:"Pehle hi chhakke mein ball ek patang mein atak gayi!"},
+    picnic: {venues:["Garden","Park","Meadow","Valley","Orchard","Farm"], action:"mein picnic manayi", english:"for a picnic at",
+      image:"Basket kholi toh sau titliyan ud gayin!"},
+    concert: {venues:["Arena","Hall","Auditorium","Stadium","Theatre","Dome"], action:"mein concert dekha", english:"before a concert at",
+      image:"Pehla sur sunte hi stage ke upar taare naachne lage!"}
+  };
+  const venues = Object.values(outings).map(item => item.venues);
+  const sentenceValid = [names,menu,descriptors,icons,stays,cafes,dates,times,snacks,...venues].every(pool =>
     pool.length > 0 && new Set(pool.map(w => w.toLowerCase())).size === pool.length) &&
-    [descriptors,icons,stays,cafes].every(pool => pool.every(w => /^[A-Z][a-z]+$/.test(w)));
+    [descriptors,icons,stays,cafes,...venues].every(pool => pool.every(w => /^[A-Z][a-z]+$/.test(w)));
   let connectors = new Set();
   function sentenceMode() {
-    return mixed() && ["standard", "strong"].includes($("preset").value);
+    return $("count").value === "auto" && ["standard", "strong"].includes($("preset").value);
   }
 
   function buildSentence(strong) {
@@ -1439,6 +1526,53 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     }
     const trip = $("theme").value === "trip";
     const [first, second, third] = group(names, strong ? 3 : 2);
+    if (!mixed()) {
+      literal("On");
+      tokens.push(draw(dates));
+      if (strong) {
+        literal("at");
+        tokens.push(draw(times));
+      }
+      tokens.push(first);
+      if (strong) {
+        literal("with");
+        tokens.push(second);
+      }
+      literal("and");
+      tokens.push(strong ? third : second);
+      if (trip) {
+        const [from, to] = group(places, 2);
+        const start = venue(stays);
+        const type = start.match(/[A-Z][a-z]+$/)[0];
+        literal("went", "from");
+        tokens.push(start);
+        literal("in");
+        tokens.push(from);
+        literal("to");
+        tokens.push(venue(stays, type));
+        literal("in");
+        tokens.push(to);
+      } else {
+        literal("ordered");
+        const outing = outings[$("theme").value];
+        if (outing) tokens.push(draw(snacks));
+        else {
+          const [a, b, c] = group(menu, 3);
+          tokens.push(a, b);
+          literal("and");
+          tokens.push(c);
+        }
+        literal("from");
+        tokens.push(venue(cafes));
+        literal("in");
+        tokens.push(draw(places));
+        if (outing) {
+          literal(...outing.english.split(" "));
+          tokens.push(venue(outing.venues));
+        }
+      }
+      return {tokens, links, count};
+    }
     if (trip) literal("Mujhe");
     tokens.push(draw(dates));
     literal("ko");
@@ -1469,17 +1603,38 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
       literal("mein");
       tokens.push(venue(cafes));
       literal("se");
-      const [a, b, c] = group(menu, 3);
-      tokens.push(a, b);
-      literal("aur");
-      tokens.push(c);
-      literal("order", "kiye");
+      if ($("theme").value === "meal") {
+        const [a, b, c] = group(menu, 3);
+        tokens.push(a, b);
+        literal("aur");
+        tokens.push(c);
+        literal("order", "kiye");
+      } else {
+        const outing = outings[$("theme").value];
+        tokens.push(draw(snacks));
+        literal("order", "kiya", "aur");
+        tokens.push(venue(outing.venues));
+        literal(...outing.action.split(" "));
+      }
     }
     return {tokens, links, count};
   }
 
   function sentenceStory() {
     const trip = $("theme").value === "trip";
+    if (!mixed()) {
+      const setting = storySettings[$("theme").value][0];
+      const cues = [
+        [setting + ", I found a note.", "I folded it into a paper plane and it flew away."],
+        ["The back of a photo read", "Everyone in the picture waved at me."],
+        ["A parrot tapped on my window and announced", "It bowed to a round of applause."],
+        ["My calendar whispered", "The date jumped off the page and into my pocket."],
+        ["My phone lit up with a reminder.", "The whole scene popped out of the screen."]
+      ];
+      const [before, after] = cues[scene];
+      return before + " “" + words.map(() => "@").join(" ") + ".” " + after +
+        (endingText() ? " The final code was $." : "");
+    }
     const tripImages = [
       ["Calendar pe ek date circle ki. Uske neeche likha tha", "Dono jagahon ko map par ek laal line se jod diya."],
       ["Suitcase kholte hi ek note mila", "Note ke saath dono hotels ki keys bhi thi."],
@@ -1494,14 +1649,22 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
       ["Purani diary mein ek receipt mili", "Receipt par sabke autograph the."],
       ["Ek waiter ne mic par announce kiya", "Menu ki teen tasveerein ek saath chamak uthi."]
     ];
-    const [before, after] = (trip ? tripImages : mealImages)[scene];
+    const outing = outings[$("theme").value];
+    const outingImages = [
+      ["Mere ticket par likha tha", outing?.image],
+      ["Ek photo ke peeche likha tha", "Photo palti toh saare log haath hila rahe the!"],
+      ["Phone par ek reminder aaya", "Alarm bajte hi poora scene mere kamre mein tha!"],
+      ["Calendar ne mujhe yaad dilaya", "Phir woh date uchhal kar meri jeb mein aa gayi!"],
+      ["Ek tote ne poora plan sunaya", "Sabne taali bajayi aur tota selfie lene laga!"]
+    ];
+    const [before, after] = (trip ? tripImages : outing ? outingImages : mealImages)[scene];
     return before + " “" + words.map(() => "@").join(" ") + ".” " + after +
-      ($("digit").checked ? " Mera lucky number tha $." : "");
+      (endingText() ? " Aakhri code tha $." : "");
   }
 
   function updatePreferences() {
     const sentence = sentenceMode();
-    $("themeField").hidden = !sentence;
+    $("themeTitle").textContent = sentence ? "Theme" : "Story theme";
     $("strengthLabel").textContent = sentence ? "Possible sentences" : "Possible passwords";
     $("phrase").classList.toggle("sentence", sentence);
     $("storyText").classList.toggle("sentence", sentence);
@@ -1516,16 +1679,17 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     return Array.from({length: count}, (_, i) => i === 0 ? places : [1, 4, 8].includes(i) ? hindi : nouns);
   }
 
-  // A Hinglish pattern is different from an exact count, even when it is
-  // built from the same number of random choices. Keep every number selectable.
-  let recentPattern = "standard";
+  // A sentence and an exact count are distinct choices. Each language
+  // remembers which preset to restore after a user chooses a number.
+  let recentPattern = "standard", englishPattern = "standard";
+  const activePattern = () => mixed() ? recentPattern : englishPattern;
   function countValue(value = $("count").value) {
-    return value === "auto" ? presets()[recentPattern] : Number(value);
+    return value === "auto" ? presets()[activePattern()] : Number(value);
   }
   function syncCount(next, custom) {
     const select = $("count");
     const allowZero = personal?.mode === "full";
-    if (mixed() && next === "auto") $("preset").value = recentPattern;
+    if (next === "auto") $("preset").value = activePattern();
     else if (Number(next) === 0 && !allowZero) {
       next = presets().standard;
       $("preset").value = "standard";
@@ -1539,21 +1703,36 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     if (mixed() && $("preset").value !== "custom") recentPattern = $("preset").value;
     for (const field of [select, $("extra")]) {
       let option = field.querySelector('option[value="auto"]');
-      if (!mixed()) { option?.remove(); continue; }
       if (!option) {
         option = new Option("Auto", "auto");
         field.prepend(option);
       }
-      if (field === $("extra")) {
+      option.textContent = mixed() ? "Auto" : "Sentence";
+      if (mixed() && field === $("extra")) {
         option.textContent = {easy:"Auto · 3 + links", standard:"Auto · Balanced", strong:"Auto · Stronger"}[recentPattern];
       }
     }
     select.value = mixed() && $("preset").value !== "custom" ? "auto" : String(next);
+    if (!mixed() && ["standard", "strong"].includes($("preset").value)) {
+      englishPattern = $("preset").value;
+    }
+    if (mixed() || sentenceMode()) {
+      if ($("theme").value === "any") $("theme").value = "trip";
+      surprise.remove();
+    } else if (!surprise.isConnected) {
+      $("theme").prepend(surprise);
+    }
   }
 
+  const savedTheme = {english:"any", hinglish:"trip"};
+  const surprise = $("theme").querySelector('[value="any"]');
+  const themeName = () => $("theme").selectedOptions[0].textContent;
   function setLanguage(value) {
     const useMix = value === "hinglish";
     if (mixed() === useMix) return;
+    savedTheme[mixed() ? "hinglish" : "english"] = $("theme").value;
+    if (!useMix && !surprise.isConnected) $("theme").prepend(surprise);
+    $("theme").value = savedTheme[value];
     $("hinglish").setAttribute("aria-pressed", String(useMix));
     $("english").setAttribute("aria-pressed", String(!useMix));
     if (!separatorChosen && personal?.mode !== "full") $("sep").value = useMix ? "_" : " ";
@@ -1562,8 +1741,17 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     generate();
   }
 
+  // Story-only settings never narrow the random word pools.
+  const storySettings = {
+    trip: ["On the night train", "conductor", "suitcase", "ticket", "Station par"],
+    meal: ["At a tiny café", "barista", "teapot", "menu", "Cafe mein"],
+    movie: ["On the big screen", "director", "camera", "ticket", "Cinema hall mein"],
+    cricket: ["At the cricket match", "umpire", "bat", "trophy", "Cricket ground par"],
+    picnic: ["At a picnic by the lake", "squirrel", "basket", "blanket", "Picnic ke waqt"],
+    concert: ["At a rooftop concert", "singer", "guitar", "microphone", "Concert mein"]
+  };
+
   function mixStory() {
-    if (sentenceMode()) return sentenceStory();
     // Easy Hinglish includes two fixed connecting words, each with its own practice gap.
     const simple = [
       "Kal raat sapne mein @ @ @ @ @ dono hawa mein ud rahe the!",
@@ -1588,29 +1776,50 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
       " Badle mein mujhe @ ka sticker mila.",
       " Sticker ke neeche ek @ tha!"
     ];
-    const body = easy() ? simple[scene] : openers[scene] + extra.slice(0, words.length - 3).join("");
-    return body + ($("digit").checked ? " Mera lucky number tha $." : "");
+    let body;
+    const place = storySettings[$("theme").value][4];
+    if ($("theme").value === "trip") {
+      body = easy() ? simple[scene] : openers[scene] + extra.slice(0, words.length - 3).join("");
+    } else {
+      const moments = [
+        "ki ek photo mili. Photo se ek @ bahar aaya!",
+        "ke paas ek @ hawa mein ghoom raha tha!",
+        "ne ek @ ka peechha kiya!",
+        "ka poster laga tha. Us par ek @ chamak raha tha!",
+        "ke peeche se ek @ uchhal kar aaya!"
+      ];
+      body = place + " " + (easy() ? simple[scene][0].toLowerCase() + simple[scene].slice(1)
+        : "ek kahani suni. @ mein @ " + moments[scene] + extra.slice(0, words.length - 3).join(""));
+    }
+    return body + (endingText() ? " Aakhri code tha $." : "");
   }
 
   function storyWithLines(prefixSize) {
     const slots = Array(prefixSize).fill("@").join(" ");
     const holders = mixed() ? ["Meri diary", "Mere ticket", "Mere card", "Mere map", "Menu"] :
       ["My diary", "My ticket", "My invitation", "My map", "My menu"];
+    const setting = storySettings[$("theme").value];
+    const context = !words.length && setting ? (mixed() ? setting[4] + " " : setting[0] + ", ") : "";
     const intro = !prefixSize ? "" : mixed()
       ? holders[scene] + " par likha hai “" + slots + ".” "
       : holders[scene] + " reads “" + slots + ".” ";
-    if (!words.length) return intro + ($("digit").checked ? (mixed() ? "Mera lucky number tha $." : "My lucky number is $.") : "");
-    return intro + (mixed() ? mixStory() : composeStory());
+    if (!words.length) {
+      const opening = context ? context + intro[0].toLowerCase() + intro.slice(1) : intro;
+      const code = mixed() ? "Aakhri code tha $." : "The final code is $.";
+      return opening + (endingText() ? code : "");
+    }
+    return intro + (sentenceMode() ? sentenceStory() : mixed() ? mixStory() : composeStory());
   }
 
   function updateStrength(parts) {
     const solo = !!parts.length && !words.length;
     const empty = !parts.length;
-    const total = combinations * ($("digit").checked ? 10n : 1n);
+    const endingChoices = 10n ** BigInt(digits.length) * BigInt(symbolPool().length) ** BigInt(symbols.length);
+    const total = combinations * endingChoices;
     const bits = Math.log2(Number(total));
-    $("bits").textContent = empty ? "Ready" : solo && !$("digit").checked ? "No randomness" : bits.toFixed(1) + " bits";
+    $("bits").textContent = empty ? "Ready" : solo && total === 1n ? "No randomness" : bits.toFixed(1) + " bits";
     $("space").hidden = empty;
-    $("randomUnit").hidden = solo && !$("digit").checked;
+    $("randomUnit").hidden = solo && total === 1n;
     const number = $("possibilities");
     number.replaceChildren();
     if (!empty) {
@@ -1632,21 +1841,21 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     $("rollLabel").textContent = solo ? "Add words" : empty ? "Generate password" : "Generate another";
     updatePreferences();
     $("modeHint").hidden = false;
-    const theme = $("theme").value === "meal" ? "café order" : "travel sentence";
-    const patternName = recentPattern === "easy" ? "linking words" : "a " + theme;
+    const theme = themeName().toLowerCase();
+    const patternName = recentPattern === "easy" ? "linking words" : "a " + theme + " sentence";
     const prefix = personal?.prefix.length || 0;
     $("modeHint").textContent = solo ? "Your line only. Choose a number to add random words."
       : !words.length ? "Choose how many random words to include."
       : mixed() && easy() ? "3 random words plus “mein” and “aur”. Pick 3 for just the words."
-      : sentenceMode() ? words.length + "-word " + theme + ". Choose 3–10 for random words."
+      : sentenceMode() ? words.length + "-word " + theme + " sentence. Choose 3–10 for random words."
       : mixed() ? words.length + " random words. Use Auto for " + patternName + "."
       : easy() ? "3 short words, up to 5 letters each."
-      : words.length + " random English words.";
+      : words.length + " random words. Pick Sentence for a themed password.";
     if (prefix && !solo) $("modeHint").textContent += " Your lines add " + prefix + (prefix === 1 ? " word." : " words.");
   }
 
   function composeStory() {
-    // Each @ represents one word in the original order. $ is the optional final digit.
+    // Each @ represents one word in the original order. $ marks the optional ending.
     // The story engine reads the selected words and never edits or reselects them.
     let position = 0;
     function article(word) {
@@ -1706,7 +1915,20 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
       if (extra >= 4) beat += " and swing past " + prop("clock", "mountain", "time", "ticks");
       return beat + ".";
     }
-    const ending = text => $("digit").checked ? " " + text : "";
+    const ending = text => endingText() ? " " + text : "";
+    const setting = storySettings[$("theme").value];
+    if (setting) {
+      const [place, hero, object, souvenir] = setting;
+      const actions = ["reveals", "borrows", "trips over", "chases", "waves at"];
+      const beats = ["With a flash", "At midnight", "In a puff of smoke", "After three loud knocks", "As I blink"];
+      let story = place + ", " + actor(hero) + " " + actions[scene] + " " + prop(object, "box", "the sky", "spins") + ".";
+      if (n >= 4) story += " I follow " + prop(souvenir, "bag", "the sun", "glows")
+        + (n >= 5 ? " past " + prop("giant clock", "pile", "the moon", "ticks") : "") + ".";
+      story += detour(object, souvenir);
+      if (n >= 6) story += " I " + action("catch", object, "the clouds", "dance") + ".";
+      return story + " " + beats[scene] + ", everything turns into " + prop(souvenir, "cloud", "the stars", "floats") + "!"
+        + ending("The ticket shows the code $.");
+    }
     switch (scene) {
       case 0:
         return `I catch ${actor("fox")} stealing ${prop("crown", "jar", "the sun", "sings")} from my attic.`
@@ -1762,7 +1984,7 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     $("cueText").hidden = !cue;
     if (text.hidden) return;
     let index = 0;
-    const hasDigit = $("digit").checked;
+    const ending = endingText();
     // Keep typed text separate from the story template so it cannot create placeholders.
     for (const fragment of storyWithLines(parts.length - words.length).split(/([@$])/)) {
       if (fragment !== "@" && fragment !== "$") {
@@ -1776,20 +1998,23 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
       const mark = document.createElement(covered ? "span" : "mark");
       if (covered) {
         mark.className = "gap";
-        mark.textContent = suffix ? "digit" : String(i + 1);
-        mark.setAttribute("aria-label", suffix ? "Hidden digit" : "Hidden word " + (i + 1));
-      } else if (suffix) mark.textContent = digit;
-      else mark.textContent = (hasDigit && i === parts.length - 1) ? parts[i].slice(0, -1) : parts[i];
+        mark.textContent = suffix ? "end" : String(i + 1);
+        mark.setAttribute("aria-label", suffix ? "Hidden ending" : "Hidden word " + (i + 1));
+      } else if (suffix) {
+        // Insert as text after parsing, even when the ending contains @, $ or angle brackets.
+        mark.className = "ending";
+        mark.textContent = ending;
+      } else mark.textContent = (ending && i === parts.length - 1) ? parts[i].slice(0, -ending.length) : parts[i];
       if (link) mark.className = "linkWord";
       text.append(mark);
     }
   }
 
-  function formatParts(parts, includeDigit) {
+  function formatParts(parts, includeEnding) {
     const result = parts.slice();
     if (!result.length) return result;
     if ($("caps").checked) result[0] = result[0].replace(/^./u, first => first.toUpperCase());
-    if (includeDigit && $("digit").checked) result[result.length - 1] += digit;
+    if (includeEnding) result[result.length - 1] += endingText();
     return result;
   }
 
@@ -1845,11 +2070,13 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
       const count = fallback ? presets().standard : countValue(selectedCount);
       const sep = full ? $("lineSep").value : $("sep").value;
       const start = data.prefix?.length ? formatParts(data.prefix, false).join(sep) : "";
-      const pattern = mixed() && fallback ? "standard" : selectedCount === "auto" ? recentPattern : "";
+      const pattern = mixed() && fallback ? "standard" : selectedCount === "auto" ? activePattern() : "";
       const picks = pattern === "easy" ? "3 random words linked by mein and aur"
-        : pattern ? "Hinglish " + ($("theme").value === "trip" ? "travel sentence" : "café order")
+        : pattern ? (mixed() ? "Hinglish " : "English ") + ($("theme").value === "any" ? "travel" : themeName().toLowerCase()) + " sentence"
         : count + " random words";
-      const choices = [start, count ? picks : "", $("digit").checked ? "1 digit" : ""].filter(Boolean);
+      const describe = (n, label) => n ? n + " " + label + (n === 1 ? "" : "s") : "";
+      const choices = [start, count ? picks : "", describe(digitCount(), "digit"),
+        describe(symbolCount(), "symbol")].filter(Boolean);
       $("previewTitle").hidden = !!data.error;
       $("preview").textContent = data.error || choices.join(" + ");
       $("ownWarning").hidden = !full || count !== 0;
@@ -1953,9 +2180,11 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     ++revision;
     clearTimeout(timer);
     setCopied(false);
-    const parts = formatted();
+    const invalid = invalidSymbols();
+    const parts = invalid ? [] : formatted();
     const sep = $("sep").value;
-    const practicing = revealed !== null;
+    const practicing = !invalid && revealed !== null;
+    $("editLines").disabled = $("roll").disabled = invalid;
     const empty = !parts.length;
     const generated = sentenceMode() ? "the sentence." : "the random words.";
     const descriptions = {
@@ -1964,7 +2193,7 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
       full: words.length ? "Your full line comes before " + generated : "Your full line, without random words.",
       clueOnly: "Your lines appear only as a memory clue."
     };
-    $("lineTools").hidden = practicing;
+    $("lineTools").hidden = revealed !== null;
     const hiddenOnLeave = practicing && away && revealed === 0 && !clues;
     $("boardTitle").textContent = hiddenOnLeave ? "Password hidden" : practicing ? "Practice recall" : "Your password";
     $("practiceHelp").textContent = hiddenOnLeave
@@ -1979,12 +2208,14 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     $("editLines").classList.toggle("active", !!personal && !practicing);
     $("roll").hidden = $("practice").hidden = practicing;
     $("copy").hidden = practicing || empty;
-    $("clear").hidden = $("stats").hidden = empty;
+    $("stats").hidden = empty;
+    $("clear").hidden = empty && !invalid;
     // With a personal line alone, encourage adding randomness first.
     $("roll").className = !words.length ? "primary" : "secondary";
     $("copy").className = !words.length ? "secondary" : "primary";
     $("show").hidden = $("next").hidden = !practicing;
-    $("copy").disabled = $("practice").disabled = $("clear").disabled = empty;
+    $("copy").disabled = $("practice").disabled = empty;
+    $("clear").disabled = $("clear").hidden;
     const length = Array.from(parts.join(sep)).length;
     $("length").textContent = empty ? "" : length + (length === 1 ? " character" : " characters");
     updateStrength(parts);
@@ -1993,7 +2224,7 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     box.replaceChildren();
     box.classList.toggle("empty", empty);
     box.classList.toggle("long", length > 65);
-    if (empty) box.textContent = "Ready for a new password?";
+    if (empty) box.textContent = invalid ? "Check Allowed symbols in Advanced settings." : "Ready for a new password?";
     parts.forEach((word, i) => {
       if (i && sep === " ") box.append(" ");
       const token = document.createElement("span");
@@ -2003,9 +2234,9 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
         token.textContent = String(i + 1);
         token.setAttribute("aria-label", "Hidden word " + (i + 1));
       } else {
-        // A digit attached to a fixed final word is still secret.
-        const hasSecretDigit = hint && i >= revealed && i === parts.length - 1 && $("digit").checked;
-        token.textContent = hasSecretDigit ? word.slice(0, -1) + "•" : word;
+        // Fixed connector words can be clues, but never expose their random ending.
+        const maskEnding = hint && i >= revealed && i === parts.length - 1 && endingText();
+        token.textContent = maskEnding ? word.slice(0, -endingText().length) + "•••" : word;
         if (hint) token.className = "fixedHint";
         if (i < parts.length - words.length) token.className = "personal";
       }
@@ -2030,7 +2261,9 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     combinations = 1n;
     connectors = new Set();
     words = [];
-    digit = "";
+    digits = symbols = "";
+    if (!validPool()) $("allowedSymbols").value = $("allowedSymbols").defaultValue;
+    updateSymbolField();
     clues = false;
     scene = 0;
     revealed = null;
@@ -2061,11 +2294,11 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
         const picks = pools.map(pool => pool[randomIndex(pool.length)]);
         words = mixed() && easy() && !solo ? [picks[0], "mein", picks[1], "aur", picks[2]] : picks;
       }
-      digit = String(randomIndex(10));
+      drawEnding();
       scene = randomIndex(sceneCount);
       clues = false;
     } catch {
-      clearPhrase("Could not generate a secure phrase. Try a current browser with Web Crypto enabled.");
+      clearPhrase(randomnessError);
       return;
     }
     revealed = null;
@@ -2088,11 +2321,21 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
   function setLevel(key) {
     $("preset").value = key;
     const customCount = countValue() || presets().standard;
-    syncCount(key === "custom" ? customCount : presets()[key], false);
+    const keepSentence = !mixed() && sentenceMode();
+    if (keepSentence) englishPattern = key;
+    syncCount(keepSentence ? "auto" : key === "custom" ? customCount : presets()[key], false);
     generate();
   }
   $("preset").addEventListener("change", () => setLevel($("preset").value));
-  $("theme").addEventListener("change", generate);
+  $("theme").addEventListener("change", () => {
+    if (sentenceMode()) {
+      generate();
+      if (words.length) announce("New sentence and story generated.");
+    } else if (formatted().length && !invalidSymbols()) {
+      render();
+      announce("New story theme. Your password is unchanged.");
+    }
+  });
   $("roll").addEventListener("click", () => {
     if ($("count").value === "0") {
       $("preset").value = "standard";
@@ -2103,15 +2346,21 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
   });
   $("clear").addEventListener("click", () => { clearPhrase(); announce("Password, story and lines cleared."); $("roll").focus(); });
   $("count").addEventListener("change", () => {
-    if ($("count").value === "auto") setLevel(recentPattern);
-    else {
-      $("preset").value = "custom";
-      generate();
-    }
+    if ($("count").value !== "auto") $("preset").value = "custom";
+    syncCount($("count").value, false);
+    generate();
     if (formatted().length) announce("New password and story generated.");
   });
   $("sep").addEventListener("change", () => { separatorChosen = true; });
-  for (const id of ["sep", "caps", "digit"]) {
+  $("digit").addEventListener("change", () => changeEnding("digit"));
+  $("symbols").addEventListener("change", () => changeEnding("symbols"));
+  $("allowedSymbols").addEventListener("input", () => changeEnding("symbols"));
+  $("resetSymbols").addEventListener("click", () => {
+    $("allowedSymbols").value = $("allowedSymbols").defaultValue;
+    changeEnding("symbols");
+    $("allowedSymbols").focus();
+  });
+  for (const id of ["sep", "caps"]) {
     $(id).addEventListener("change", () => { if (formatted().length) render(); });
   }
   let away = false;
@@ -2132,7 +2381,7 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
   $("next").addEventListener("click", () => {
     const length = formatted().length;
     const visible = i => clues && connectors.has(i - (length - words.length))
-      && !(i === length - 1 && $("digit").checked);
+      && !(i === length - 1 && endingText());
     while (revealed < length && visible(revealed)) revealed++;
     revealed++;
     while (revealed < length && visible(revealed)) revealed++;
@@ -2169,6 +2418,8 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
   $("privacy").addEventListener("click", () => openHelp(true));
   $("closeHelp").addEventListener("click", () => $("help").close());
   installEditor();
+  syncCount($("count").value, false);
+  updateSymbolField();
   generate();
 })();
 </script>

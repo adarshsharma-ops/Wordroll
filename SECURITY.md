@@ -27,16 +27,17 @@ Wordroll generates and rehearses passphrases in a local HTML page. Its design as
 
 The estimate counts the available random choices for the selected recipe. It assumes the observer knows the algorithm, settings, word lists and any personal input. The bits shown are the base-two logarithm of that count.
 
-- Balanced English draws six times from the 7,776-entry [EFF Long Wordlist](https://www.eff.org/dice), allowing repeats. This gives `7,776⁶` possible ordered draws, about 77.5 bits.
-- Hinglish uses its own pools. Sentence mode counts dates, names, destinations or dishes, and venue components. Where choices must differ, the remaining pool shrinks. Fixed connecting words add no randomness.
-- Initials, familiar words, personal lines, separators, capitalization and scene choice receive no extra credit. A freshly sampled digit multiplies the modeled choices by ten. A personal line by itself has no generated randomness.
-- The **Strong** label compares the random word or sentence choices with the six-word English baseline before the optional digit. It is a product heuristic. Site truncation, normalization, storage practices, reuse and human selection can all affect real-world security. The count cannot predict a cracking time.
+- By default, Balanced English draws six times from the 7,776-entry [EFF Long Wordlist](https://www.eff.org/dice), allowing repeats. This gives `7,776⁶` possible ordered draws, about 77.5 bits.
+- Hinglish random words use their own pools. Sentence mode in either language counts dates, names, destinations, food and venue components, plus times for Stronger. Where choices must differ, the remaining pool shrinks. Fixed connecting words add no randomness.
+- Initials, familiar words, personal lines, separators, capitalization and scene choice receive no extra credit. A personal line by itself has no generated randomness.
+- The optional ending adds `d` independent digits and `s` independent symbols, in that order. The multiplier is `10^d × k^s`, where `k` is the number of distinct allowed symbols. Characters can repeat. A single allowed symbol adds no randomness. Wordroll accepts printable ASCII punctuation, deduplicates it and rejects an empty set when symbols are enabled. The separator, personal text and any characters within a sentence are independent of that setting.
+- The **Strong** label compares the random word or sentence choices with the six-word English baseline before any optional digits and symbols. It is a product heuristic. Site truncation, normalization, storage practices, reuse and human selection can all affect real-world security. The count cannot predict a cracking time.
 
 For important accounts, use a fresh unique password and check the site accepts the full length and format. Do not rely on short examples or a personal sentence alone. Wordroll is a generator and practice tool. It has no vault, autofill or recovery service.
 
 ## Verify the download
 
-Download `Wordroll.html` and `SHA256SUMS.txt` from the same [release](https://github.com/adarshsharma-ops/Wordroll/releases). Compare the app’s digest with the entry for that version.
+For a tagged release, download `Wordroll.html` and `SHA256SUMS.txt` from the same [release](https://github.com/adarshsharma-ops/Wordroll/releases). Compare the app’s digest with the entry for that version. A newer copy from the main branch can differ from a tagged release.
 
 **macOS**
 

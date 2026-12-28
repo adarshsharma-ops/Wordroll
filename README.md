@@ -1,43 +1,61 @@
 # Wordroll
 
-**Generate a passphrase, turn it into a story, then see how much you can remember.**
+**Generate a password, picture the story, then see how much you remember.**
 
-Wordroll is a single HTML file for English and Hinglish. It works offline in a browser. There’s no account, server, AI model or installation step.
+Wordroll turns random words into a passphrase you can use as a password wherever it meets the site’s rules. It works in English and Hinglish. Download one HTML file and open it in your browser. The words, sentences and stories are generated on your device, even offline.
 
-[**Download Wordroll.html**](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.0.0/Wordroll.html) · [60-second narrated demo (MP4)](https://raw.githubusercontent.com/adarshsharma-ops/Wordroll/main/docs/Wordroll-demo.mp4) · [English captions (SRT)](https://raw.githubusercontent.com/adarshsharma-ops/Wordroll/main/docs/Wordroll-demo.srt) · [Demo transcript](docs/walkthrough.md) · [Security and privacy](SECURITY.md)
+[**Download Wordroll.html**](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.1.0/Wordroll.html) · [78-second narrated demo](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.1.0/Wordroll-demo.mp4) · [English captions](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.1.0/Wordroll-demo.srt) · [Transcript](docs/walkthrough.md) · [Security and privacy](SECURITY.md)
 
-[![Watch the narrated demo. Wordroll generates a six-word password and highlights the same words in a story.](docs/preview.jpg)](https://raw.githubusercontent.com/adarshsharma-ops/Wordroll/main/docs/Wordroll-demo.mp4)
+[![Download the narrated demo. Wordroll shows a six-word password and a memory story with the words highlighted in order.](docs/preview.jpg)](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.1.0/Wordroll-demo.mp4)
 
-> **Use fresh passwords.** The examples in this repository and video are public. Never use them for an account. Treat the memory story as carefully as the password.
+> **Wordroll has no vault.** It keeps no password history and cannot recover a password for you. To keep a copy, choose **Copy password**, then paste it into a trusted password manager and save it there. Your device may retain or sync copied text.
+>
+> All examples in the demo and screenshots are public. Never use them for an account. Keep your own memory story as private as your password.
 
 ## Why we built it
 
-A generator can give you six random words in a second. What happens tomorrow, when you remember five and can’t place the sixth?
+Different apps have different password rules. Even when you can use a phrase, remembering the words in the right order can be tricky. Try this example from the demo.
 
-We wanted to make the next minute useful. Imagine a **tiger** stealing a jar of **moonlight**. You chase it past an **umbrella** and into a cloud of **sugar**. You throw a **kite**, and the tiger turns into a **rocket**. Now look away and try to recall the words in order.
+A **tiger** steals a jar of **moonlight**. You chase it past an **umbrella** and into a cloud of **sugar**. You throw a **kite**, and the tiger turns into a **rocket**. Now look away and try to recall the six words.
 
-The words come first. Wordroll builds a scene around them using local grammar rules. If the scene doesn’t click, try another one with the same password. We also wanted something that sounds familiar to people who switch between Hindi and English, so Wordroll can build a travel plan or café order in Hinglish.
+Wordroll picks the words first, then uses built-in rules to make a scene. Because the story contains the password words, we deliberately kept both steps on the device. There’s no online AI service, backend, account or analytics.
 
 ## Try it in a minute
 
-1. Download **Wordroll.html** from the [release](https://github.com/adarshsharma-ops/Wordroll/releases/tag/v1.0.0). Open the saved file in a current desktop browser. You can disconnect before opening it.
-2. Start with **English → Balanced** for six random words. Read the highlighted words in the story in order.
-3. Select **Change story** to keep the password and change the scene. **Generate another** replaces the random part of the password.
+1. Open the downloaded **Wordroll.html** in a current browser. You can disconnect first. [Release files and checksums](https://github.com/adarshsharma-ops/Wordroll/releases/tag/v1.1.0) are available if you want to [verify your download](SECURITY.md#verify-the-download).
+2. Start with **English → Balanced** for six random words. Read the highlighted words in order.
+3. Select **Change story** for a new scene with the same password. **Generate another** replaces the random part of the password.
 4. Select **Practice remembering**. Try **Show clues** and **Reveal next**, then **Show all** to check your answer.
-5. Switch to **Hinglish → Balanced → Auto**. Choose **Travel** or **Café order**. In sentence mode, keep the connector words too.
 
-[English example](docs/english.jpg) · [Hinglish example](docs/hinglish.jpg)
+## Choose a theme
 
-| What you want | Where to find it |
+Both languages offer **Travel**, **Café order**, **Movie night**, **Cricket**, **Picnic** and **Concert**.
+
+| What you want | How to choose it |
 | --- | --- |
-| A shorter passphrase | Pick a lower number under **Random words** (3–10). Wordroll generates a new passphrase. Fewer words are easier to guess. In Hinglish, **Auto** brings back the previous pattern. |
-| A familiar starting point | **Use my own lines** accepts one or two made-up lines. Add initials, two words or a full line, or keep the text as a separate clue. Personal words are extra. |
-| A specific format | **Advanced settings** starts open. Choose a separator or add a digit. Capitalization appears where supported. Collapse the section to hide settings and detailed estimates. |
-| A longer sentence | **Hinglish → Stronger** adds another person and a time. Check your site’s character and length limits before using a sentence. |
+| An English sentence | Choose **Balanced** or **Stronger**. Under **Random words**, choose **Sentence**, then pick a **Theme**. |
+| A Hinglish sentence | Switch to **Hinglish**, choose **Balanced** or **Stronger**, then select **Auto** under **Random words**. Pick a **Theme**. |
+| A shorter passphrase | Choose a lower number under **Random words** (3–10). This generates a new phrase. Fewer words are easier to guess. |
+| A different memory story | With an exact word count or **Easy**, **Story theme** changes the scene and keeps the password. In sentence mode, changing **Theme** generates a new password. |
 
-**Easy, three-word and line-only outputs are for trying the experience.** Start with Balanced or Stronger for important accounts. Use a unique password for each account.
+**Stronger** sentences include an extra person and a time. Remember to include connecting words too. Sentences can exceed 100 characters, so check the site’s length limit.
 
-**Wordroll has no built-in vault.** It can’t save or recover a password for you. To keep a copy, select **Copy password**, then paste it into a password manager you trust and save it there.
+[English movie night](docs/english.jpg) · [Hinglish travel plan](docs/hinglish.jpg)
+
+## Match a site’s password rules
+
+**Advanced settings** starts open. Collapse it to hide the controls and detailed estimates.
+
+- Choose a space, hyphen, period, underscore or exclamation mark as the **Separator**. Capitalize the first letter where available.
+- Choose **Random digits** and **Special characters** independently, from **None** to **10** each. The digits go immediately after the final word, followed by the symbols.
+- When you request special characters, edit **Allowed symbols** to keep only punctuation the site accepts. For example, entering `!?` lets Wordroll draw each added symbol from those two choices. Repeats are possible. **Reset** restores the default set.
+- This setting applies only to the added symbols. Separators, dates, times and personal text may contain other characters. Check the full password against the site’s rules.
+
+[See the advanced settings example](docs/advanced.jpg) · [How randomness is counted](SECURITY.md#reading-the-estimate)
+
+**Use my own lines** accepts one or two made-up lines. Choose initials, two words or a full line, or keep the text as a separate clue. Wordroll can add fresh random words to your starting point.
+
+Use **Balanced** or **Stronger** for important accounts and a fresh password for each account. Treat Easy, three-word and line-only examples as practice.
 
 ## How Wordroll compares
 
@@ -47,7 +65,7 @@ Random passphrases and memory tricks have a long history. Here is what we built 
 | --- | --- |
 | [EFF’s dice method](https://www.eff.org/dice) draws random words and encourages you to invent a mnemonic. | Wordroll builds the mnemonic for you and can change the scene without replacing the words. |
 | [Bitwarden’s passphrase generator](https://bitwarden.com/passphrase-generator/) offers word count, separator, capitalization and number controls. | Wordroll pairs generation with an on-screen recall exercise and numbered clues. |
-| [Passphrases.org](https://passphrases.org/) generates locally and suggests imagining a story. | Wordroll includes five scene variations, personal clues and Hinglish sentence patterns in the downloadable file. |
+| [Passphrases.org](https://passphrases.org/) generates locally and suggests imagining a story. | The offline file includes five variations per story, personal clues and themed sentences in English and Hinglish. |
 
 The design goal is to give people a way to rehearse a phrase before they leave the generator. We haven’t run a controlled study of long-term recall.
 

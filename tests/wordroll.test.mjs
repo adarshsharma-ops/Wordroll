@@ -124,6 +124,11 @@ async function exerciseApp() {
   };
   const phrase = () => el('phrase').textContent;
   const marks = () => Array.from(el('storyText').querySelectorAll('mark'), m => m.textContent);
+  const possibilities = () => BigInt(el('possibilities').textContent.replaceAll(',', ''));
+  const allow = symbols => {
+    el('allowedSymbols').value = symbols;
+    el('allowedSymbols').dispatchEvent(new Event('input'));
+  };
   const fits = () => document.documentElement.scrollWidth <= innerWidth;
   // Never write a test value to the operating system clipboard.
   let copied = '';
@@ -134,6 +139,95 @@ async function exerciseApp() {
   tap('english');
   set('preset','standard');
   if (marks().length !== 6 || el('bits').textContent !== '77.5 bits') return 'English baseline';
+  if (el('digit').value !== '0' || el('symbols').value !== '0' || el('allowedSymbols').offsetWidth) return 'optional defaults';
+  const defaults = el('allowedSymbols').value;
+  const base = 7776n ** 6n;
+  set('sep',' ');
+  const themes = ['trip','meal','movie','cricket','picnic','concert'];
+  if (!el('theme').offsetWidth || !Array.from(el('count').options).some(o => o.text === 'Sentence')) return 'English theme control';
+  const themesSeen = new Set();
+  const english = phrase();
+  for (const theme of themes) {
+    set('theme',theme);
+    if (el('theme').value !== theme || phrase() !== english || marks().join(' ') !== english) return 'English story theme';
+    themesSeen.add(el('storyText').textContent);
+  }
+  if (themesSeen.size !== themes.length) return 'distinct themes';
+  const totals = new Map();
+  for (const lang of ['english','hinglish']) {
+    tap(lang);
+    set('count','auto');
+    for (const preset of ['standard','strong']) {
+      set('preset',preset);
+      for (const theme of themes) {
+        set('theme',theme);
+        const original = phrase();
+        if (el('theme').value !== theme || !el('theme').offsetWidth || el('count').value !== 'auto' ||
+            el('preset').value !== preset || el('rating').textContent !== 'Strong') return 'themed sentence';
+        if (lang === 'english' && !original.startsWith('On ')) return 'English sentence';
+        if (original.includes(':') !== (preset === 'strong')) return 'sentence time';
+        const key = theme + preset;
+        if (lang === 'english') totals.set(key, possibilities());
+        else if (totals.get(key) !== possibilities()) return 'same pools in both languages';
+        const variants = new Set();
+        for (let i=0;i<5;i++) {
+          if (!fits() || phrase() !== original || marks().join(' ') !== original) return 'sentence order';
+          variants.add(el('storyText').textContent);
+          tap('newStory');
+        }
+        if (variants.size !== 5) return 'sentence variations';
+      }
+    }
+    for (const count of [3, 6, 10]) {
+      set('count',count);
+      const original = phrase();
+      for (const theme of themes) {
+        set('theme',theme);
+        if (lang === 'hinglish' && !el('modeHint').textContent.includes(el('theme').selectedOptions[0].text.toLowerCase())) return 'theme hint';
+        for (let i=0;i<5;i++) {
+          if (marks().length !== count || marks().join(' ') !== original || phrase() !== original) return 'exact theme count';
+          tap('newStory');
+        }
+      }
+    }
+  }
+  tap('english');
+  set('preset','standard');
+  set('theme','any');
+  for (const [digits, symbols] of [[1,0], [0,2], [3,2], [10,10]]) {
+    set('digit',digits);
+    set('symbols',symbols);
+    tap('roll');
+    const original = phrase();
+    const ending = original.slice(-digits-symbols);
+    const choices = base * 10n ** BigInt(digits) * BigInt(new Set(defaults).size) ** BigInt(symbols);
+    if (!/^\d*$/.test(ending.slice(0,digits)) || ![...ending.slice(digits)].every(c => defaults.includes(c))
+        || !/[a-z]$/i.test(original.slice(0,-ending.length))) return 'exact ending';
+    if (!fits() || el('length').textContent !== original.length + ' characters') return 'ending layout';
+    if (possibilities() !== choices || el('bits').textContent !== Math.log2(Number(choices)).toFixed(1) + ' bits') return 'ending choices';
+    tap('newStory');
+    if (phrase() !== original || marks().join('') !== original.replaceAll(' ','')) return 'ending in story';
+  }
+  if (!el('allowedSymbols').offsetWidth) return 'symbol options';
+  for (const invalid of ['', ' ', '#a', '1', '💥']) {
+    allow(invalid);
+    if (!el('copy').disabled || el('allowedSymbols').getAttribute('aria-invalid') !== 'true') return 'invalid symbols';
+  }
+  set('symbols',0);
+  if (el('allowedSymbols').value !== defaults || el('copy').disabled) return 'discard malformed symbols';
+  set('symbols',10);
+  allow('@@$');
+  tap('roll');
+  if (!/\d{10}[@$]{10}$/.test(phrase()) || el('copy').disabled || possibilities() !== base * 20n ** 10n) return 'distinct symbols';
+  for (const symbol of ['$', '@', '<']) {
+    allow(symbol);
+    if (!phrase().endsWith(symbol.repeat(10)) || !marks().join('').endsWith(symbol.repeat(10))
+        || possibilities() !== base * 10n ** 10n) return 'literal story symbols';
+  }
+  allow(defaults);
+  set('symbols',0);
+  set('digit',0);
+  if (possibilities() !== base || marks().join(' ') !== phrase()) return 'remove ending';
   el('advanced').querySelector('summary').click();
   tap('hinglish');
   for (const theme of ['trip','meal']) {
@@ -161,17 +255,29 @@ async function exerciseApp() {
   }
   el('advanced').open = true;
   set('theme','trip');
+  set('preset','standard');
+  set('digit',4);
+  set('symbols',3);
+  allow('@$');
+  const travel = phrase();
+  if (!/hai\d{4}[@$]{3}$/.test(travel)) return 'Hinglish ending';
+  tap('practice');
+  tap('clues');
+  // The last word is a fixed connector. Showing it must not reveal its ending.
+  if (/hai\d|[@$]/.test(phrase() + el('storyText').textContent)) return 'ending exposed in clues';
+  tap('show');
+  if (phrase() !== travel) return 'Hinglish restore';
   set('count',6);
-  const possibilities = el('possibilities').textContent;
+  const beforeLines = possibilities();
   tap('editLines');
   el('lines').value = 'Chalo Goa chalein';
   el('lines').dispatchEvent(new Event('input'));
   tap('initials');
   tap('applyLines');
-  if (!phrase().startsWith('CGc') || el('possibilities').textContent !== possibilities) return 'personal prefix';
+  if (!phrase().startsWith('CGc') || possibilities() !== beforeLines || !/\d{4}[@$]{3}$/.test(phrase())) return 'personal prefix';
   for (const sep of [' ', '_', '-', '.', '!']) {
     set('sep',sep);
-    tap('digit');
+    if (!/\d{4}[@$]{3}$/.test(phrase())) return 'separator and ending';
     await navigator.clipboard.writeText('');
     tap('copy');
     await Promise.resolve();
@@ -185,7 +291,31 @@ async function exerciseApp() {
     tap('show');
     if (phrase() !== copied) return 'restore phrase';
   }
-  tap('digit');
+  tap('english');
+  set('preset','standard');
+  tap('editLines');
+  el('lines').value = 'Under the bright sky';
+  el('lines').dispatchEvent(new Event('input'));
+  tap('full');
+  set('extra','0');
+  if (!el('preview').textContent.includes('4 digits + 3 symbols')) return 'ending preview';
+  tap('applyLines');
+  if (!/sky\d{4}[@$]{3}$/.test(phrase()) || possibilities() !== 80000n) return 'personal line ending';
+  allow('!');
+  set('digit',0);
+  if (possibilities() !== 1n || el('bits').textContent !== 'No randomness') return 'fixed ending';
+  tap('resetSymbols');
+  if (el('allowedSymbols').value !== defaults) return 'reset symbols';
+  tap('editLines');
+  set('extra','auto');
+  set('lineSep','_');
+  tap('applyLines');
+  if (el('count').value !== 'auto' || !phrase().includes('On_') || !fits()) return 'English sentence with line';
+  tap('practice');
+  allow('');
+  allow('@');
+  if (!el('copy').hidden || !el('storyText').hidden) return 'conceal after invalid input';
+  tap('show');
   tap('clear');
   if (!el('copy').disabled || el('storyText').textContent || el('lines').value) return 'clear';
   const originalRng = crypto.getRandomValues;
@@ -196,7 +326,13 @@ async function exerciseApp() {
   } finally {
     crypto.getRandomValues = originalRng;
   }
+  tap('roll');
+  if (el('copy').disabled) return 'recovery after missing randomness';
+  allow(defaults);
+  set('digit',0);
+  set('symbols',0);
   tap('english');
+  set('count',6);
   set('preset','standard');
   return 'ok';
 }
