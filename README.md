@@ -5,11 +5,13 @@
 
 If an app offers a [passkey](https://www.cyber.gov.au/publication/personal-cyber-security-handbook/use-passkeys), you can sign in without typing a password. When a password is required, a [long, unique passphrase](https://www.cyber.gov.au/publication/personal-cyber-security-handbook/use-unique-and-strong-passwords-where-the-use-of-passkeys-is-unavailable) is one option. It’s a password made of several words.
 
-Wordroll makes passphrases you can picture. Open one HTML file, choose English or Hinglish, and practice recalling your password before you leave the page. Everything runs offline, without an account, a server or an AI model.
+Wordroll generates passwords in English and Hinglish. Start with a sentence you can picture, or choose independent random words and get a short story to help you remember them. Everything runs offline, without an account, a server or an AI model.
 
-[**Download Wordroll.html**](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.2.0/Wordroll.html) · [95-second narrated demo](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.2.0/Wordroll-demo.mp4) · [English captions](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.2.0/Wordroll-demo.srt) · [Transcript and screen guide](docs/walkthrough.md) · [Security and privacy](SECURITY.md)
+[**Download Wordroll.html**](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.2.1/Wordroll.html) · [95-second narrated demo](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.2.1/Wordroll-demo.mp4) · [English captions](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.2.1/Wordroll-demo.srt) · [Transcript and screen guide](docs/walkthrough.md) · [Security and privacy](SECURITY.md)
 
-[![Download the narrated demo. Wordroll shows a sentence about a day out and the same words as a memory cue.](docs/preview.jpg)](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.2.0/Wordroll-demo.mp4)
+**Prefer random words?** In **Personalize**, check **Use independent random words** just below **Theme**. It works even when **Advanced settings** is closed. [See the checkbox](docs/random-words.jpg) or jump to **00:48** in the demo.
+
+[![Download the narrated demo. Wordroll shows a sentence about a day out and the same words as a memory cue.](docs/preview.jpg)](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.2.1/Wordroll-demo.mp4)
 
 > **Wordroll has no vault.** It saves no passwords and cannot recover them. To keep a copy, choose **Copy password**, paste it into a password manager you trust and save it there. Your device may retain or sync copied text.
 >
@@ -31,7 +33,7 @@ The cue contains the password itself. Sending it to a language model would give 
 
 ## Try it in a minute
 
-1. Open the downloaded **Wordroll.html** in a current browser. You can [verify the file](SECURITY.md#verify-the-download) using the checksums in [the same release](https://github.com/adarshsharma-ops/Wordroll/releases/tag/v1.2.0).
+1. Open the downloaded **Wordroll.html** in a current browser. You can [verify the file](SECURITY.md#verify-the-download) using the checksums in [the same release](https://github.com/adarshsharma-ops/Wordroll/releases/tag/v1.2.1).
 2. Start with **English → Balanced → Sentence → Day out**. The top box shows the exact password. The cue below adds punctuation and line breaks to make it easier to read.
 3. Select **Practice remembering** to hide the password. **Show clues** reveals connecting words and numbered gaps. Use **Reveal next** or **Show all** to check your recall.
 4. Select **Change cue** for a different prompt with the same password. **Generate another** replaces the generated words.
@@ -39,7 +41,7 @@ The cue contains the password itself. Sending it to a language model would give 
 
 ## Choose the total length
 
-**Total words** counts the whole sentence, including connecting words. Choose any number from **3 to 10** in either language and any of the seven themes. For example, changing from five words to three generates a new three-word sentence. It never cuts a longer sentence in the middle.
+**Total words** counts every word in the password, including connecting words and any words you supply. Choose **3–10** in either language. With the checkbox off, all seven themes produce sentences that fit that total. For example, changing from five words to three generates a new three-word sentence. It never cuts a longer sentence in the middle.
 
 | Total words | English | Hinglish |
 | --- | --- | --- |
@@ -52,7 +54,7 @@ The cue contains the password itself. Sending it to a language model would give 
 | 9 | Riya and Aman travel from Delhi to Agra regularly | Riya ke saath Sunday ko Delhi mein cricket khelenge |
 | 10 | Riya and Aman go hiking near Kinnaur every Sunday morning | Sunday ko Riya ke saath Delhi mein cricket match dekhenge |
 
-**Short patterns are for practice.** A sentence can be long and still have few random choices. In the English Day out theme, three words can give just 65,536 possible sentences before optional endings. **Short phrase** offers a few simple sentence patterns with three random details. Check the estimate under **Advanced settings**. For accounts, start with **Balanced** or **Stronger**.
+**Use three-word examples for practice.** A sentence can be long and still have few random choices. In the English Day out theme, three words can give just 65,536 possible sentences before optional endings. **Short phrase** offers a few simple sentence patterns with three random details. Open **Advanced settings** to see the randomness estimate in the password panel. For accounts, start with **Balanced** or **Stronger**.
 
 ## Choose a theme or independent words
 
@@ -63,14 +65,22 @@ Both languages offer **Day out**, **Travel**, **Café order**, **Movie night**, 
 | A detailed sentence | Choose **Balanced** or **Stronger**. Look for **Sentence** in English or **Auto** in Hinglish. Choose a **Theme**. |
 | A sentence of a specific length | Choose **3–10** under **Total words**. This switches the complexity to **Custom**. |
 | A short line for practice | Choose **Short phrase** under **Total words**, then pick a theme. |
-| Six independent random words | Start without a personal line. Choose **6** under **Total words**, then enable **Use independent random words** in **Advanced settings**. This option works with **4–10** words. |
+| Independent random words | Check **Use independent random words** below **Theme**, then choose **3–10** under **Total words**. You can also set the number first. |
 | A different memory cue | **Change cue** and **Change story** keep the password. Changing **Theme** generates a new sentence. With independent words, changing **Story theme** keeps the password. |
 
 **Stronger** sentences include an extra person and a time. Sentences can exceed 100 characters. Check the site’s limit.
 
 [English Day out](docs/english.jpg) · [Hinglish Travel](docs/hinglish.jpg)
 
-Independent words come with a separate story. Here’s the first one from the demo.
+### How the checkbox works
+
+1. Check **Use independent random words**. From **Balanced**, Wordroll starts with six words in English or eight in Hinglish. If you already picked a number, it keeps that total.
+2. Set **Total words** to change the length. In the demo, checking the box with three words selected produces “panda violin garden”. Changing the total to six draws a fresh set of words.
+3. Select **Change story** to rehearse the same words in a different scene. Uncheck the box to generate a new sentence. The previous password is not restored.
+
+[![Wordroll showing the checked option below Story theme, six independent words and their memory story, with Advanced settings closed.](docs/random-words.jpg)](docs/random-words.jpg)
+
+Here’s the story for those six words.
 
 > On our day out, I drew a **tiger** in the **moonlight**.<br>
 > You added an **umbrella** and a bag of **sugar**.<br>
@@ -83,7 +93,7 @@ Only the six highlighted words go into that password. Try **Change story** to pi
 Select **Use my own lines** and type one or two made-up lines. Avoid real credentials and private details. With **Full line** selected, entering “Mujhe Kinnaur” uses two of five words. The demo gives `Mujhe_Kinnaur_kal_jana_hai`. This particular example has only three possible completions. Use it for practice.
 
 - **Initials** count as one word. **Two words** uses two. **Clue only** keeps your text outside the password.
-- A full line that fills the total leaves no room for random words. Wordroll never truncates your line. Edit it, increase the total or choose **My line only** for a line with no added words.
+- If your line fills the total, the checkbox stays visible but is disabled. Shorten the line or raise the total to make room for random words. **My line only** uses your entire line with no added words.
 - Local rules recognize common starts such as “I love” and “Mujhe Kinnaur”. If the result reads awkwardly, try **Clue only**.
 - Separators, added digits and added symbols do not use word slots. Your own text contributes no estimated randomness.
 

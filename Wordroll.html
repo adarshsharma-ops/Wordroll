@@ -2,7 +2,7 @@
 <html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LY2odGWku6qV8W/r4xAdZ/o8fVTZl4fEKdphC6fb0EI='; style-src 'sha256-oKnSI2Dufj6IUAoQ597gFygnF1oVXJIt/Xv1XIfNP4U='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-R/MbxUL4XatJzLDOjjFakVvUlV2M+gAxj0dWiXMm7u0='; style-src 'sha256-g1xzmVUBH6l7lk/FDUaMtv7i5WtolcovkD/nxjYBAKc='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Wordroll · Offline passphrase generator</title>
@@ -67,7 +67,7 @@ select {min-height:47px;padding:0 33px 0 13px;appearance:none;margin-top:8px;
   background-image:linear-gradient(45deg,transparent 43%,var(--pine) 44% 60%,transparent 61%),linear-gradient(135deg,transparent 43%,var(--pine) 44% 60%,transparent 61%);
   background-size:7px 7px;background-position:calc(100% - 20px) center,calc(100% - 14px) center;background-repeat:no-repeat}
 #modeHint,#lineDescription,#privacyTip,#modeHelp,#help>p,#help details p {color:var(--quiet)}
-#modeHint {font-size:14px;margin-top:8px;line-height:1.45;text-wrap:pretty}
+#modeHint {font-size:14px;margin-top:2px;line-height:1.45;text-wrap:pretty}
 
 .lineTools {margin-top:16px}
 #editLines {display:flex;width:100%;text-align:left;gap:12px;padding:15px 13px;min-height:72px;border:1px solid #d5e6c7;background:var(--pale);border-radius:14px}
@@ -99,6 +99,9 @@ details[open] summary svg {transform:rotate(180deg)}
 #symbolHelp,#symbolError {color:var(--quiet);font-size:13px;margin-top:5px}
 #symbolError {color:#923519}
 #independentField,#capsField {display:flex;align-items:center;min-height:37px;cursor:pointer;font-size:14px;gap:10px}
+#independentField {margin-top:9px;font-weight:550;line-height:1.35}
+#independentField input {flex-shrink:0}
+#independentField:has(:disabled) {color:var(--quiet);cursor:default}
 mark.ending {font:600 .93em/1.45 var(--mono);letter-spacing:.02em}
 input[type=checkbox] {accent-color:var(--pine);width:19px;height:19px;margin:0}
 #space {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;margin-top:20px;border-top:1px solid #456459;padding-top:15px;font-size:13px;color:#c2d6cb}
@@ -413,6 +416,7 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
   </select></label>
 </div>
 
+    <label id="independentField"><input id="independent" type="checkbox" autocomplete="off" aria-describedby="modeHint">Use independent random words</label>
     <p id="modeHint" hidden></p>
 
     <div class="lineTools" id="lineTools">
@@ -444,7 +448,6 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
     <p id="symbolHelp">Keep only symbols the site accepts.</p>
     <p id="symbolError" role="alert" hidden>Enter at least one symbol like ! or #. Leave out letters, numbers and spaces.</p>
   </div>
-  <label id="independentField" hidden><input id="independent" type="checkbox" autocomplete="off">Use independent random words</label>
   <label id="capsField"><input id="caps" type="checkbox" autocomplete="off">Capitalize first letter</label>
 </section>
     </details>
@@ -539,8 +542,9 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
   </details>
   <details><summary>How to use your own lines</summary>  <p>Select <strong>Use my own lines</strong> to include your full line, initials or two words. Full line keeps spelling and word order, joining the words with your selected separator. A number under Total words includes your own words. Initials count as one, Two words uses two, and Clue only uses none. Choose My line only to use a full line without extra words. It accepts Roman Hindi and English without translating. Clue only shows your text alongside the story and leaves it out of the password. The estimate only counts fresh random choices.</p>  <p><strong>Generate another</strong> keeps your lines and draws fresh random details. Retyping your lines cannot recover randomly chosen words, digits or symbols. <strong>Remove my lines</strong> generates a fresh password without your lines. <strong>Clear</strong> discards both the password and your lines.</p></details>
   <details><summary>Stories &amp; practice</summary>  <p>For random words, picture one activity at a time. Follow the highlights from top to bottom. A sentence tells its own story. Choose <strong>Change story</strong> or <strong>Change cue</strong> to practise the same password another way. If you add digits or symbols, the last highlight shows the whole ending to append to the final word.</p>  <p>Keep the story as private as the phrase. <strong>Practice remembering</strong> hides both. <strong>Show clues</strong> brings back the story with numbered gaps. In sentences, include the connecting words too. They stay visible as hints.</p></details>
-  <details><summary>Total words</summary>  <p>Pick any number from 3 to 10 for a sentence of that length. For example, “Riya loves hiking near Kinnaur” has five words. Numbers include words you supply. The separator, digits and symbols add no words. A memory cue can be longer than the password.</p><p>Short, predictable phrases can be easy to guess. Select Balanced or Stronger for real accounts. For 4–10 words, turn on <strong>Use independent random words</strong> in Advanced settings for a word list with a separate story.</p></details>\n  <details><summary>Short phrases</summary>  <p>In <strong>Total words</strong>, choose <strong>Short phrase</strong> and a theme. Wordroll picks one sentence pattern and three details, such as a person, activity and place. The sentence itself is the memory cue. Choose <strong>Change cue</strong> for a different hint. In practice, the connecting words stay visible when you ask for clues.</p><p>Short phrases are easier to guess. Use them for practice. For a real account, choose Balanced or Stronger. Never reuse examples.</p></details>
-  <details><summary>English &amp; Hinglish passwords</summary>  <p>Wordroll starts with a Balanced Day out sentence. Picture who went, what they ate and where they went. Changing the language, complexity or word count creates a new password. For a themed password choose <strong>Sentence</strong> under Total words in English, or <strong>Auto</strong> with Balanced or Stronger in Hinglish. Changing <strong>Theme</strong> then generates a new sentence. Changing the theme of a sentence generates a new password. With independent words, changing the story theme keeps the same password. Wordroll picks words with your browser’s cryptographic random number generator. Independent English words come from the 7,776-word EFF list. Easy English uses a three-word phrase. Repeats are possible.</p>  <p>Hinglish uses Hindi in Roman letters alongside English. Easy uses three lists of 128 entries each. Balanced builds a sentence using a date, two names and a themed plan. Choose Day out, Travel, Café order, Movie night, Cricket, Picnic or Concert. Stronger adds a time and one more person. All venue names are invented. Choose <strong>Auto</strong> in Total words to use these patterns. Picking a number switches complexity to Custom. Your words or initials come first and count toward that total. Sentence, Auto and Short phrase have variable lengths.</p>  <p>Sentence passwords can exceed 100 characters. Check the length and allowed characters where you plan to use one. Stronger sentences contain a time with a colon.</p></details>
+  <details><summary>Total words</summary>  <p>Pick any number from 3 to 10 for a sentence of that length. For example, “Riya loves hiking near Kinnaur” has five words. Numbers include words you supply. The separator, digits and symbols add no words. A memory cue can be longer than the password.</p><p>Short, predictable phrases can be easy to guess. Select Balanced or Stronger for real accounts. Turn on <strong>Use independent random words</strong> below the theme to get a word list and a separate memory story. Choose 3–10 total words. Turn it off to generate a new sentence.</p></details>
+  <details><summary>Short phrases</summary>  <p>In <strong>Total words</strong>, choose <strong>Short phrase</strong> and a theme. Wordroll picks one sentence pattern and three details, such as a person, activity and place. The sentence itself is the memory cue. Choose <strong>Change cue</strong> for a different hint. In practice, the connecting words stay visible when you ask for clues.</p><p>Short phrases are easier to guess. Use them for practice. For a real account, choose Balanced or Stronger. Never reuse examples.</p></details>
+  <details><summary>English &amp; Hinglish passwords</summary>  <p>Wordroll starts with a Balanced Day out sentence. Picture who went, what they ate and where they went. Changing the language, complexity or word count creates a new password. For a themed password choose <strong>Sentence</strong> under Total words in English, or <strong>Auto</strong> with Balanced or Stronger in Hinglish. Changing <strong>Theme</strong> then generates a new sentence. With independent words, changing the story theme keeps the same password. Wordroll picks words with your browser’s cryptographic random number generator. Independent English words come from the 7,776-word EFF list. Easy English uses a three-word phrase. Repeats are possible.</p>  <p>Hinglish uses Hindi in Roman letters alongside English. Easy uses three lists of 128 entries each. Balanced builds a sentence using a date, two names and a themed plan. Choose Day out, Travel, Café order, Movie night, Cricket, Picnic or Concert. Stronger adds a time and one more person. All venue names are invented. Choose <strong>Auto</strong> in Total words to use these patterns. Picking a number switches complexity to Custom. Your words or initials come first and count toward that total. Sentence, Auto and Short phrase have variable lengths.</p>  <p>Sentence passwords can exceed 100 characters. Check the length and allowed characters where you plan to use one. Stronger sentences contain a time with a colon.</p></details>
   <details><summary>How strength is estimated</summary>  <p>When <strong>Advanced settings</strong> is open, the password panel shows how many passwords are possible. Wordroll multiplies the available choices for each detail in your selected pattern, accounting for options already used. Each added digit multiplies the count by ten. Each added symbol multiplies it by the number of distinct allowed symbols. The bit count measures that randomness. Fixed words, personal lines, capitalization and separators earn no extra bits.</p><p>The Strong label compares the generated words or sentence with six random words from the full English list, before any added digits or symbols. Personal text is treated as known. The estimate cannot predict how a site will store your password.</p>  <p>For a numbered sentence, only the available options in the variable positions count. Repeated slots such as two cities use distinct choices. Short phrase counts its four sentence patterns and the choices for three details. For Balanced and Stronger sentences, Wordroll uses 365 calendar dates and, in Stronger, 840 times from 8 am to 9:59 pm. Day out uses first names, surnames, three menu items, an activity, a place and a choice of verb and timing. The other sentences use distinct names from 512, distinct stops from 128 destinations for trips, or three distinct dishes from 256 menu items for orders. Other outings use a city, a café, a snack and an activity venue. Venues combine a descriptor, a noun and a venue type. The two stays on a trip have different types.</p></details>
   <details id="sourceInfo"><summary>Word list &amp; license</summary>  <small>Word list adapted from the Electronic Frontier Foundation’s Long Wordlist, with dice codes removed. Source &nbsp; www.eff.org/dice &nbsp; · &nbsp; CC BY 4.0 &nbsp; creativecommons.org/licenses/by/4.0/</small></details>
 </dialog>
@@ -1636,7 +1640,7 @@ Mann Sidhu Longia Sodhi Brar Kohar Talwar Bhatti Shergill Sandal Lamba Duggal Vo
     Object.keys(shortThemes).every(theme => language[theme]?.length === 3 &&
       language[theme].every(pool => pool.length && new Set(pool).size === pool.length &&
         pool.every(word => /^[A-Za-z]+$/.test(word)))));
-  const threeMode = () => $("count").value === "3";
+  const threeMode = () => $("count").value === "3" && !$("independent").checked;
   const exactTotal = value => /^(?:[3-9]|10)$/.test(value);
   const prefixLength = () => personal?.prefix.length || 0;
 
@@ -1755,9 +1759,8 @@ Mann Sidhu Longia Sodhi Brar Kohar Talwar Bhatti Shergill Sandal Lamba Duggal Vo
           (part.startsWith("@") && Object.hasOwn(slots, part.slice(1))));
       })));
 
-  const canDrawWords = value => exactTotal(value) && value !== "3";
   const naturalCount = (value = $("count").value) =>
-    canDrawWords(value) && !$("independent").checked;
+    exactTotal(value) && value !== "3" && !$("independent").checked;
   // Adapt common personal openings without claiming to understand free text.
   // Every return value covers only the remaining slots after the supplied line.
   function continuation(prefix, remaining, theme, template) {
@@ -2048,7 +2051,6 @@ Mann Sidhu Longia Sodhi Brar Kohar Talwar Bhatti Shergill Sandal Lamba Duggal Vo
     $("strengthLabel").textContent = sentence ? "Possible sentences" : "Possible passwords";
     $("phrase").classList.toggle("sentence", sentence);
     $("storyText").classList.toggle("sentence", sentence);
-    $("independentField").hidden = !canDrawWords($("count").value);
     $("capsField").hidden = sentence && !naturalCount() && !shortMode() && !threeMode() && !personal?.prefix.length;
   }
 
@@ -2067,6 +2069,8 @@ Mann Sidhu Longia Sodhi Brar Kohar Talwar Bhatti Shergill Sandal Lamba Duggal Vo
     if (value === "short") return 3; // three variable details, regardless of sentence length
     return value === "auto" ? presets()[activePattern()] : Number(value);
   }
+  // Remember the sentence setting until the user explicitly changes the length.
+  let returnToSentence = null;
   function syncCount(next, custom) {
     const select = $("count");
     const allowZero = personal?.mode === "full";
@@ -2087,8 +2091,10 @@ Mann Sidhu Longia Sodhi Brar Kohar Talwar Bhatti Shergill Sandal Lamba Duggal Vo
     for (const option of select.options) {
       if (exactTotal(option.value)) option.disabled = Number(option.value) < prefixLength();
     }
-    if (exactTotal(next) && Number(next) < prefixLength() && (!mixed() || $("preset").value === "custom")) {
-      // Switching presets can make an existing line longer than the preset.
+    const presetDraw = !custom && $("independent").checked && ["standard", "strong"].includes($("preset").value);
+    const tooShort = Number(next) < prefixLength() && (!mixed() || $("preset").value === "custom" || $("independent").checked);
+    if (exactTotal(next) && (tooShort || (presetDraw && Number(next) === prefixLength()))) {
+      // A preset must leave room for randomness. An explicit total may equal the line.
       // Keep the words and the random part instead of silently removing either.
       next = "auto";
       $("preset").value = $("preset").value === "strong" ? "strong" : "standard";
@@ -2110,8 +2116,18 @@ Mann Sidhu Longia Sodhi Brar Kohar Talwar Bhatti Shergill Sandal Lamba Duggal Vo
       // A preset's numeric default is for independent words only.
       if (!$("independent").checked) next = "auto";
     }
-    select.value = mixed() && $("preset").value !== "custom" ? "auto" : String(next);
-    if (!canDrawWords(select.value)) $("independent").checked = false;
+    const independent = $("independent");
+    if (easy()) independent.checked = false;
+    const autoMix = mixed() && $("preset").value !== "custom" && !independent.checked;
+    select.value = autoMix ? "auto" : String(next);
+    // Don't replace personal words or silently exceed an explicit total.
+    const limit = exactTotal(select.value) ? Number(select.value) : 10;
+    independent.disabled = select.value === "0" || prefixLength() >= limit;
+    if (independent.disabled && independent.checked && exactTotal(select.value)) $("preset").value = "custom";
+    if (independent.disabled || !exactTotal(select.value)) independent.checked = false;
+    if (!independent.checked || select.value !== returnToSentence?.total) {
+      returnToSentence = null;
+    }
     if (mixed() || sentenceMode()) {
       if (!$("theme").value || $("theme").value === "any") $("theme").value = "day";
       surprise.remove();
@@ -2354,6 +2370,7 @@ Mann Sidhu Longia Sodhi Brar Kohar Talwar Bhatti Shergill Sandal Lamba Duggal Vo
       : naturalCount() ? "This sentence is easier to guess. Choose Balanced or Stronger for a real account."
       : shortMode() ? "Use this short phrase for practice. Choose Balanced or Stronger for a real account."
       : prefixLength() && exactTotal($("count").value) ? "Your own words count toward the total. Choose a longer phrase to add more random words."
+      : $("independent").checked && words.length === 3 ? "Three random words are for practice. Choose more words for an account."
       : easy() && mixed() ? "Only three words are random. Choose Balanced or Stronger for important accounts."
       : "For important accounts, choose Balanced or Stronger.";
     $("rollLabel").textContent = solo && !endingText() ? "Edit my line" : empty ? "Generate password" : "Generate another";
@@ -2364,12 +2381,15 @@ Mann Sidhu Longia Sodhi Brar Kohar Talwar Bhatti Shergill Sandal Lamba Duggal Vo
     const prefix = personal?.prefix.length || 0;
     const fixedSize = exactTotal($("count").value);
     const source = prefix + (prefix === 1 ? " word" : " words") + " from your line";
-    $("modeHint").textContent = solo ? "Your line fills the password. Edit it or choose a longer option to add random words."
+    $("modeHint").textContent = $("independent").disabled ? (prefix >= 10
+      ? "Shorten your line to leave room for random words."
+      : "Choose a higher total or shorten your line to add random words.")
       : !words.length ? "Choose how many words to include."
       : naturalCount() && prefix ? parts.length + " words total, including " + source + "."
       : naturalCount() ? parts.length + " words total. Change Theme for a new sentence."
       : fixedSize && prefix ? parts.length + " words total. " + source + " and " + words.length + (words.length === 1 ? " random word." : " random words.")
       : threeMode() ? "3 words total. Try another theme for a new phrase."
+      : $("independent").checked ? words.length + " random words. Change the story to practice."
       : mixed() && easy() ? "5 words including “mein” and “aur”. Choose 3 for a shorter phrase."
       : shortMode() ? words.length + " words, including 3 random details. Choose 3 for exactly three words."
       : sentenceMode() && $("theme").value === "day" ? "Pick a number under Total words for a sentence of that length."
@@ -2490,7 +2510,7 @@ Mann Sidhu Longia Sodhi Brar Kohar Talwar Bhatti Shergill Sandal Lamba Duggal Vo
       const start = data.prefix?.length ? formatParts(data.prefix, false).join(sep) : "";
       const pattern = mixed() && fallback ? "standard" : selectedCount === "auto" ? activePattern() : "";
       const picks = naturalCount(selectedCount) ? (slots ? count + (count === 1 ? " word" : " words") : "a " + count + "-word sentence")
-        : selectedCount === "3" && !slots ? "a 3-word phrase"
+        : selectedCount === "3" && !slots && !$("independent").checked ? "a 3-word phrase"
         : selectedCount === "short" ? "a short " + (mixed() ? "Hinglish" : "English") + " phrase"
         : pattern === "easy" ? "3 random words linked by mein and aur"
         : pattern ? (mixed() ? "Hinglish " : "English ") + ($("theme").value === "any" ? "day out" : themeName().toLowerCase()) + " sentence"
@@ -2748,6 +2768,7 @@ Mann Sidhu Longia Sodhi Brar Kohar Talwar Bhatti Shergill Sandal Lamba Duggal Vo
   $("english").addEventListener("click", () => setLanguage("english"));
   $("hinglish").addEventListener("click", () => setLanguage("hinglish"));
   function setLevel(key) {
+    returnToSentence = null;
     $("preset").value = key;
     const customCount = countValue() || presets().standard;
     syncCount(key === "custom" ? customCount : presets()[key], false);
@@ -2755,9 +2776,20 @@ Mann Sidhu Longia Sodhi Brar Kohar Talwar Bhatti Shergill Sandal Lamba Duggal Vo
   }
   $("preset").addEventListener("change", () => setLevel($("preset").value));
   $("independent").addEventListener("change", () => {
-    // Keep the selected length when switching back to an exact sentence.
-    if (!$("independent").checked) $("preset").value = "custom";
-    syncCount($("count").value, false);
+    const current = $("count").value;
+    const enabling = $("independent").checked;
+    const prior = returnToSentence;
+    $("preset").value = "custom";
+    if (enabling && !exactTotal(current)) {
+      // Sentence and Short phrase have no fixed total. Start with the
+      // language's word preset, leaving at least one slot after a prefix.
+      const base = current === "short" ? presets().standard : countValue(current);
+      const total = String(Math.max(base, prefixLength() + 1));
+      syncCount(total, false);
+      returnToSentence = {mode: current, total};
+    } else {
+      syncCount(!enabling && prior ? prior.mode : current, false);
+    }
     generate();
     if (formatted().length) announce("New password generated.");
   });
@@ -2780,6 +2812,7 @@ Mann Sidhu Longia Sodhi Brar Kohar Talwar Bhatti Shergill Sandal Lamba Duggal Vo
   });
   $("clear").addEventListener("click", () => { clearPhrase(); announce("Password, story and lines cleared."); $("roll").focus(); });
   $("count").addEventListener("change", () => {
+    returnToSentence = null;
     if ($("count").value !== "auto") $("preset").value = "custom";
     syncCount($("count").value, false);
     generate();

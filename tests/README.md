@@ -18,6 +18,8 @@ Exact-length checks cover 3–10 word sentences in both languages, all seven the
 
 The browser checks also switch languages and return to English to confirm that Balanced and Stronger still generate detailed sentences. They cover Custom counts, the independent words option and returning from My line only to Balanced.
 
+The random-word tests cover the visible checkbox with Advanced settings collapsed, switching back to a sentence, exact totals from 3 to 10, and personal lines that fill the total. They verify that selecting a preset keeps generated randomness when a line would fill the preset and that the three-word preview distinguishes random words from a sentence.
+
 These are regression checks. They do not measure memorability, certify security or test every browser.
 
 ## Editing the standalone file

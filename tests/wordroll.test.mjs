@@ -137,6 +137,46 @@ async function exerciseApp() {
     writeText: async value => { copied = value; }
   }});
   if (navigator.onLine || !el('advanced').open) return 'initial state';
+  // Both languages offer random words right from the initial sentence.
+  el('advanced').open = false;
+  for (const lang of ['english','hinglish']) {
+    tap(lang);
+    const first = lang === 'english' ? 6 : 8;
+    if (el('independent').checked || !el('independent').offsetWidth || el('independent').disabled ||
+        el('advanced').contains(el('independent')) || !fits()) return 'random option hidden';
+    for (const level of ['standard','strong']) {
+      set('preset',level);
+      const count = level === 'standard' ? first : first + 2;
+      tap('independent');
+      if (!el('independent').checked || el('count').value !== String(count) ||
+          el('cueLabel').textContent !== 'Memory story' || marks().length !== count ||
+          (lang === 'english' && possibilities() !== 7776n ** BigInt(count))) return 'random from preset';
+      tap('independent');
+      if (el('independent').checked || el('count').value !== 'auto' || el('preset').value !== level ||
+          el('cueLabel').textContent !== 'Memory cue' || el('rating').textContent !== 'Strong') return 'restore preset';
+    }
+    set('count','short');
+    tap('independent');
+    if (!el('independent').checked || marks().length !== first) return 'random from short';
+    tap('independent');
+    if (el('count').value !== 'short') return 'restore short';
+    tap('independent');
+    for (let n=3; n<=10; n++) {
+      set('count',n);
+      if (!el('independent').checked || marks().length !== n || !fits() ||
+          (lang === 'english' && possibilities() !== 7776n ** BigInt(n))) return 'random exact total';
+    }
+    tap('independent');
+    if (el('count').value !== '10' || el('cueLabel').textContent !== 'Memory cue') return 'keep chosen total';
+    set('count',3);
+    tap('independent');
+    if (marks().length !== 3 || el('shortNote').hidden || el('cueLabel').textContent !== 'Memory story') return 'three random words';
+    tap('independent');
+    if (marks().length !== 3 || el('cueLabel').textContent !== 'Memory cue') return 'three word sentence';
+    set('preset','standard');
+  }
+  tap('english');
+  el('advanced').open = true;
   const dayCount = 512n*511n*256n*255n * 256n*255n*254n * 16n*32n*4n*2n*365n;
   if (el('count').value !== 'auto' || el('preset').value !== 'standard' || el('theme').value !== 'day' ||
       el('rating').textContent !== 'Strong' || possibilities() !== dayCount || dayCount < 7776n**6n ||
@@ -351,6 +391,34 @@ async function exerciseApp() {
     el('lines').value = text;
     el('lines').dispatchEvent(new Event('input'));
   };
+  // A preset must not quietly turn a full prefix into the whole password.
+  for (const [lang,level,n] of [['english','standard',6], ['english','strong',8], ['hinglish','standard',8]]) {
+    tap(lang);
+    set('preset',level);
+    tap('editLines');
+    tap('full');
+    set('extra','auto');
+    set('lineSep',' ');
+    const prefix = 'Our friends brought fruit for the long hike'.split(' ').slice(0,n).join(' ');
+    writeLine(prefix);
+    tap('applyLines');
+    tap('independent');
+    if (!el('independent').checked || marks().length !== n+1) return 'personal line random slot';
+    set('preset',level);
+    if (el('count').value !== 'auto' || el('independent').checked || possibilities() <= 1n ||
+        !phrase().startsWith(prefix + ' ') || el('rating').textContent !== 'Strong') return 'preset filled by prefix';
+    tap('removeLines');
+  }
+  tap('english');
+  set('preset','standard');
+  set('count',3);
+  tap('independent');
+  tap('editLines');
+  writeLine('A small clue');
+  tap('clueOnly');
+  if (!el('preview').textContent.includes('3 random words')) return 'independent preview';
+  tap('discard');
+  tap('independent');
   tap('editLines');
   tap('full');
   set('lineSep',' ');
@@ -358,18 +426,24 @@ async function exerciseApp() {
   if (!el('preview').textContent.includes('1 random word (3 words total)')) return 'two plus one preview';
   sample([0], () => tap('applyLines'));
   if (phrase() !== 'Riya loves hiking' || possibilities() !== 16n) return 'two plus one';
+  tap('independent');
+  if (marks().length !== 3 || !phrase().startsWith('Riya loves ') || possibilities() !== 7776n) return 'random word after personal line';
+  tap('independent');
   tap('editLines');
   writeLine('I love long walks');
   if (!el('applyLines').disabled || !el('preview').textContent.includes('4 words')) return 'full line overflow';
   writeLine('I love hiking');
   tap('applyLines');
   if (phrase() !== 'I love hiking' || possibilities() !== 1n || el('rating').textContent !== 'Personal line') return 'line fills three';
+  if (!el('independent').offsetWidth || !el('independent').disabled ||
+      !el('modeHint').textContent.includes('higher total')) return 'no random room';
   tap('editLines');
   writeLine('I love long walks');
   set('extra',5);
   tap('applyLines');
   if (marks().length !== 5 || phrase().split(' ').length !== 5 || possibilities() !== 5n ||
       !Array.from(el('count').options).find(option => option.value === '3').disabled) return 'longer line fits new total';
+  if (el('independent').disabled) return 'allow random word with space';
   tap('removeLines');
   set('count',3);
   for (const [mode,n] of [['initials',1],['chosen',2],['clueOnly',0]]) {

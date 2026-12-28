@@ -1,6 +1,6 @@
 # Wordroll demo transcript and screen guide
 
-[Download the 95-second video](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.2.0/Wordroll-demo.mp4) · [English captions](Wordroll-demo.srt) · [Back to Wordroll](../README.md)
+[Download the 95-second video](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.2.1/Wordroll-demo.mp4) · [English captions](Wordroll-demo.srt) · [Back to Wordroll](../README.md)
 
 The video includes selectable English captions. Each quotation below is spoken in the video. The text below it describes the screen.
 
@@ -34,19 +34,21 @@ The cue reads “On 14May, Riya Sen and Aman Roy shared chai, dosa and jalebi af
 
 > Too long? Under Total words, pick five. Riya loves hiking near Kinnaur. Choose any number from three to ten, and the whole sentence fits.
 
-**Total words** changes from **Sentence** to **5**, then **3**, then **6**. The results include “Riya loves hiking” and “Riya went hiking near Kitzsteinhorn yesterday”. Each selection generates a new sentence. **Short phrase** is another option for practice.
+**Total words** changes from **Sentence** to **5**, then **3**. “Riya loves hiking near Kinnaur” becomes “Riya loves hiking”. Each selection generates a new sentence. The demo closes **Advanced settings**.
 
 ## 00:48 · Independent random words
 
 > Prefer independent random words? You can change their memory story without changing your password.
 
-With six words selected, **Advanced settings → Use independent random words** switches to a separate story. The words are “tiger moonlight umbrella sugar kite rocket”. **Change story** turns a drawing into a painting while keeping the six words in order.
+The demo checks **Use independent random words** directly below **Theme** while **Advanced settings** remains closed. With **3** selected, Wordroll gives “panda violin garden” and a separate story. Choosing **6** draws a new set, “tiger moonlight umbrella sugar kite rocket”. **Change story** turns a drawing into a painting while keeping the six words in order.
+
+[See the checkbox in Wordroll](random-words.jpg)
 
 ## 00:56 · Hinglish and Travel
 
 > Now switch to Hinglish and try the travel theme.
 
-Independent words are turned off. Choosing **4**, **Hinglish** and **Travel** gives `Mujhe_Kinnaur_jana_hai`. There are seven sentence themes in both languages.
+Unchecking the box generates a six-word sentence, “Riya went hiking near Kitzsteinhorn yesterday”. Choosing **4**, **Hinglish** and **Travel** gives `Mujhe_Kinnaur_jana_hai`. There are seven sentence themes in both languages.
 
 ## 01:00 · Start with a line
 
@@ -58,7 +60,7 @@ In **Use my own lines**, the demo enters “Mujhe Kinnaur”, keeps **Full line*
 
 > Short patterns can be easy to guess. For a real account, let's go back to Balanced.
 
-That particular five-word example has just three possible completions. The demo removes the personal line, switches back to English and selects **Balanced**. Check the site’s length limit before using a generated password.
+That particular five-word example has just three possible completions. The demo removes the personal line, switches back to English, reopens **Advanced settings** and selects **Balanced**. Check the site’s length limit before using a generated password.
 
 ## 01:15 · Meet the site’s rules
 
