@@ -1,25 +1,73 @@
-# Wordroll demo transcript
+# Wordroll demo transcript and screen guide
 
-[Download the narrated demo (1:29)](https://raw.githubusercontent.com/adarshsharma-ops/Wordroll/main/docs/Wordroll-demo.mp4) · [English captions (SRT)](https://raw.githubusercontent.com/adarshsharma-ops/Wordroll/main/docs/Wordroll-demo.srt) · [Return to the guide](../README.md)
+[Download the 95-second video](https://github.com/adarshsharma-ops/Wordroll/releases/download/v1.2.0/Wordroll-demo.mp4) · [English captions](Wordroll-demo.srt) · [Back to Wordroll](../README.md)
 
-The sign-in screens in the opening are illustrations. The Wordroll walkthrough uses staged examples and a simulated clipboard in an isolated offline browser. The downloadable app uses Web Crypto for fresh choices. Never reuse a demo password.
+The video includes selectable English captions. Each quotation below is spoken in the video. The text below it describes the screen.
 
-| Time | Narration | On screen |
-| --- | --- | --- |
-| 0:00 | Another password? I thought we were going passwordless! | Shopping, travel and email apps each ask for something different when you create a password. |
-| 0:04 | Whenever possible, go passwordless with passkeys. | **Go passwordless when you can.** A fingerprint icon illustrates signing in with a passkey. |
-| 0:07 | But what if an app still requires a password? | A different sign-in screen requires a password. |
-| 0:10 | Try a long, unique passphrase. Easier for you to remember, harder for someone else to guess. | **Go with a passphrase when you can’t.** Six example words appear, with a reminder to use a long, unique phrase for each account. |
-| 0:16 | Meet Wordroll, a free, offline passphrase generator that helps you remember your passwords through stories. | Wordroll has no built-in vault. **Generate another** picks six words. The memory story highlights them in order, starting with a tiger stealing moonlight. |
-| 0:22 | See that tiger? He's on a train now, but your password hasn't changed. | **Change story** moves the same six words from the attic to a train. |
-| 0:28 | Okay, let's hide the words. What came first? Need a hint? | **Practice remembering** hides the phrase and story. **Show clues** restores the story with numbered gaps. |
-| 0:34 | Tiger... then moonlight. How many did you get? | **Reveal next** shows one word at a time. **Show all** restores the full phrase. |
-| 0:39 | Want a whole sentence? Pick from six themes. Let's try movie night in English. | Under **Random words**, select **Sentence**. Switch **Theme** from Travel to Movie night for an English sentence about popcorn and a film. |
-| 0:46 | Prefer Hinglish? Here's the same idea, with a trip from Delhi to Agra. | **Hinglish → Balanced → Auto** shows a Travel sentence with underscores between the words. |
-| 0:51 | Passphrase too long? Pick a lower number under “Random words”. Fewer words are easier to guess. | The **Random words** menu changes from 6 to 3. Wordroll generates a shorter example and warns that it is easier to guess. **Auto** restores sentence mode. |
-| 0:59 | Or start with a line of your own. This one's about a trip to Goa. Let's use the initials. | In **Use my own lines**, type “Chalo Goa chalein” (“Let’s go to Goa”) and choose **Initials**. |
-| 1:06 | Wordroll adds fresh random words. | The initials “CGc” come before a newly generated travel sentence. |
-| 1:09 | Need digits or symbols? Under Advanced settings, let's add three digits and two symbols. | In **Advanced settings**, set **Random digits** to 3 and **Special characters** to 2. The ending appears right after the last word. |
-| 1:16 | You can even choose which symbols to use. | Replace **Allowed symbols** with `!?`. The example ending changes to `482!?`. The words and digits stay the same. |
-| 1:20 | Still hard to remember? Click “Copy password”. | **Copy password** changes to **Copied**. The button copies the password to the clipboard. |
-| 1:24 | Then paste it into a password vault you trust, and save it there. | The closing screen explains how to save the password in a separate password manager and where to download Wordroll. |
+**Never use these examples as passwords.** The recording uses fixed fictional examples in an offline browser. The demo simulates a clipboard write. In the downloaded app, the browser draws fresh random choices and **Copy password** uses your device’s clipboard.
+
+## 00:00 · Another password?
+
+> Another password? I thought we were going passwordless! Whenever possible, go passwordless with passkeys. But what if an app still requires a password? Try a long, unique passphrase. Easier for you to remember, harder for someone else to guess.
+
+Three sign-up forms ask for different things. The animation shows a passkey, then a password field. The message is **Go passwordless when you can. Go with a passphrase when you can’t.**
+
+## 00:16 · Meet Wordroll
+
+> Meet Wordroll, a free, offline passphrase generator that helps you remember your passwords through stories.
+
+The local file opens in English with **Balanced**, **Sentence** and **Day out** selected. Wordroll generates passwords and helps you practice them. It has no vault.
+
+## 00:22 · A day out
+
+> Balanced starts with a little scene. Two friends share a meal after a hike.
+
+The cue reads “On 14May, Riya Sen and Aman Roy shared chai, dosa and jalebi after hiking near Kinnaur.” **Change cue** adds the prompt “Who went together?” and leaves the password unchanged.
+
+## 00:28 · Practice remembering
+
+> Remember what they ate? Hide the words, show the clues, and reveal one word at a time.
+
+**Practice remembering** hides the words. **Show clues** brings back connecting words with numbered gaps. **Reveal next** gradually uncovers the meal. **Show all** restores the complete sentence.
+
+## 00:35 · Choose a total
+
+> Too long? Under Total words, pick five. Riya loves hiking near Kinnaur. Choose any number from three to ten, and the whole sentence fits.
+
+**Total words** changes from **Sentence** to **5**, then **3**, then **6**. The results include “Riya loves hiking” and “Riya went hiking near Kitzsteinhorn yesterday”. Each selection generates a new sentence. **Short phrase** is another option for practice.
+
+## 00:48 · Independent random words
+
+> Prefer independent random words? You can change their memory story without changing your password.
+
+With six words selected, **Advanced settings → Use independent random words** switches to a separate story. The words are “tiger moonlight umbrella sugar kite rocket”. **Change story** turns a drawing into a painting while keeping the six words in order.
+
+## 00:56 · Hinglish and Travel
+
+> Now switch to Hinglish and try the travel theme.
+
+Independent words are turned off. Choosing **4**, **Hinglish** and **Travel** gives `Mujhe_Kinnaur_jana_hai`. There are seven sentence themes in both languages.
+
+## 01:00 · Start with a line
+
+> Or start with a line of your own. See how those first two words count toward the five we picked?
+
+In **Use my own lines**, the demo enters “Mujhe Kinnaur”, keeps **Full line** and sets **Total words** to five. **Generate password** produces `Mujhe_Kinnaur_kal_jana_hai`. The two supplied words are part of the total. The underscores take no word slots.
+
+## 01:08 · Check the estimate
+
+> Short patterns can be easy to guess. For a real account, let's go back to Balanced.
+
+That particular five-word example has just three possible completions. The demo removes the personal line, switches back to English and selects **Balanced**. Check the site’s length limit before using a generated password.
+
+## 01:15 · Meet the site’s rules
+
+> Need digits or symbols? Under Advanced settings, let's add three digits and two symbols. You can even choose which symbols to use.
+
+In **Advanced settings**, the separator changes to a hyphen. **Random digits** is set to three and **Special characters** to two. Changing **Allowed symbols** to `!?` limits the added symbols. The example ends in `482!?`.
+
+## 01:26 · Save the password
+
+> Still hard to remember? Click “Copy password”. Then paste it into a password vault you trust, and save it there.
+
+**Copy password** changes to **Copied**. The closing card reminds you to save the result in your trusted password manager. Wordroll runs offline with no AI model or server. Your clipboard can retain or sync copied text.

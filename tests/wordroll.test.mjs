@@ -124,6 +124,7 @@ async function exerciseApp() {
   };
   const phrase = () => el('phrase').textContent;
   const marks = () => Array.from(el('storyText').querySelectorAll('mark'), m => m.textContent);
+  const story = () => el('storyText').textContent;
   const possibilities = () => BigInt(el('possibilities').textContent.replaceAll(',', ''));
   const allow = symbols => {
     el('allowedSymbols').value = symbols;
@@ -136,6 +137,28 @@ async function exerciseApp() {
     writeText: async value => { copied = value; }
   }});
   if (navigator.onLine || !el('advanced').open) return 'initial state';
+  const dayCount = 512n*511n*256n*255n * 256n*255n*254n * 16n*32n*4n*2n*365n;
+  if (el('count').value !== 'auto' || el('preset').value !== 'standard' || el('theme').value !== 'day' ||
+      el('rating').textContent !== 'Strong' || possibilities() !== dayCount || dayCount < 7776n**6n ||
+      !phrase().startsWith('On ') || story().split('\n').length !== 3) return 'balanced sentence first';
+  for (const level of ['strong','standard']) {
+    set('preset',level);
+    const choices = possibilities();
+    tap('hinglish');
+    tap('english');
+    if (el('preset').value !== level || el('count').value !== 'auto' ||
+        possibilities() !== choices || el('rating').textContent !== 'Strong') return 'language round trip';
+  }
+  set('count',6);
+  tap('hinglish');
+  tap('english');
+  if (el('preset').value !== 'custom' || marks().length !== 6) return 'custom round trip';
+  tap('independent');
+  set('preset','strong');
+  if (!el('independent').checked || possibilities() !== 7776n ** 8n) return 'independent stronger';
+  tap('independent');
+  if (el('preset').value !== 'custom' || marks().length !== 8 || el('count').value !== '8') return 'keep length after independent';
+  tap('independent');
   tap('english');
   set('preset','standard');
   if (marks().length !== 6 || el('bits').textContent !== '77.5 bits') return 'English baseline';
@@ -143,7 +166,52 @@ async function exerciseApp() {
   const defaults = el('allowedSymbols').value;
   const base = 7776n ** 6n;
   set('sep',' ');
-  const themes = ['trip','meal','movie','cricket','picnic','concert'];
+  // Use fictional fixtures only in this temporary offline test profile.
+  const example = 'tiger moonlight umbrella sugar kite rocket';
+  const list = document.querySelector('script').textContent.split('const list = ' + String.fromCharCode(96))[1]
+    .split(String.fromCharCode(96))[0].trim().split(/\s+/);
+  const rng = crypto.getRandomValues;
+  function sample(indices, action) {
+    try {
+      crypto.getRandomValues = buffer => {
+        if (!indices.length || indices[0] < 0) throw new Error('Bad test fixture');
+        buffer[0] = indices.shift();
+        return buffer;
+      };
+      action();
+    } finally {
+      crypto.getRandomValues = rng;
+    }
+  }
+  set('count','auto');
+  set('theme','day');
+  sample([443,13,1,2,0,31,206,0,1,0,1,133], () => tap('roll'));
+  const outing = 'On 14May Riya Sen and Aman Roy shared chai dosa and jalebi after hiking near Kinnaur';
+  if (phrase() !== outing || story() !== 'On 14May, Riya Sen and Aman Roy\nshared chai, dosa and jalebi\nafter hiking near Kinnaur.') return 'readable outing';
+  tap('copy');
+  await Promise.resolve();
+  if (copied !== outing) return 'cue punctuation in copied sentence';
+  tap('practice');
+  tap('clues');
+  if (el('storyText').querySelectorAll('.gap').length !== 12) return 'outing details visible';
+  tap('show');
+  set('count',6);
+  if (!el('independent').checked) tap('independent');
+  set('preset','standard');
+  set('theme','any');
+  sample([...example.split(' ').map(word => list.indexOf(word)), 0], () => tap('roll'));
+  if (phrase() !== example || story() !== 'I drew a tiger in the moonlight.\nYou added an umbrella and a bag of sugar.\nWe finished with a kite and a rocket.') return 'single drawing';
+  tap('practice');
+  tap('clues');
+  if (marks().length || el('storyText').querySelectorAll('.gap').length !== 6 ||
+      example.split(' ').some(word => story().includes(word))) return 'drawing gaps';
+  tap('show');
+  tap('newStory');
+  if (phrase() !== example || marks().join(' ') !== example || possibilities() !== base) return 'same drawing words';
+  sample([...Array(6).fill(list.indexOf('ability')), 0], () => tap('roll'));
+  if (!story().includes('crossword') || marks().length !== 6 || !marks().every(word => word === 'ability')) return 'abstract or repeated words';
+  tap('roll');
+  const themes = ['day','trip','meal','movie','cricket','picnic','concert'];
   if (!el('theme').offsetWidth || !Array.from(el('count').options).some(o => o.text === 'Sentence')) return 'English theme control';
   const themesSeen = new Set();
   const english = phrase();
@@ -166,6 +234,9 @@ async function exerciseApp() {
             el('preset').value !== preset || el('rating').textContent !== 'Strong') return 'themed sentence';
         if (lang === 'english' && !original.startsWith('On ')) return 'English sentence';
         if (original.includes(':') !== (preset === 'strong')) return 'sentence time';
+        // The sentence stands on its own, with punctuation and short lines only.
+        const plain = story().replace(/[,.]/g,'').replace(/\s+/g,' ');
+        if (plain !== original || story().split('\n').length < 3) return 'extra plot in sentence mode';
         const key = theme + preset;
         if (lang === 'english') totals.set(key, possibilities());
         else if (totals.get(key) !== possibilities()) return 'same pools in both languages';
@@ -178,22 +249,309 @@ async function exerciseApp() {
         if (variants.size !== 5) return 'sentence variations';
       }
     }
-    for (const count of [3, 6, 10]) {
+    for (let count=3; count<=10; count++) {
       set('count',count);
-      const original = phrase();
+      if (el("independent").checked) return "unexpected independent mode";
       for (const theme of themes) {
         set('theme',theme);
-        if (lang === 'hinglish' && !el('modeHint').textContent.includes(el('theme').selectedOptions[0].text.toLowerCase())) return 'theme hint';
+        const original = phrase();
+        if (original.split(' ').length !== count || story() !== original + '.' || el('cueLabel').textContent !== 'Memory cue' ||
+            el('rating').textContent !== 'Easier to guess' || !/^[a-zA-Z ]+$/.test(original)) return 'numbered sentence';
+        tap('copy');
+        await Promise.resolve();
+        if (copied !== original) return 'numbered copy';
+        tap('practice');
+        tap('clues');
+        const gaps = el('storyText').querySelectorAll('.gap').length;
+        if (gaps < 1 || gaps + marks().length !== count) return 'numbered gaps';
+        tap('show');
+        const stories = new Set();
+        if (count > 3 && !el('modeHint').textContent.includes(count + ' words total')) return 'total hint';
         for (let i=0;i<5;i++) {
           if (marks().length !== count || marks().join(' ') !== original || phrase() !== original) return 'exact theme count';
+          stories.add(story());
+          const lines = story().split('\n');
+          if (!fits() || lines.length > 4 || lines.some(line => line.split(/\s+/).length > 20)) return 'long story';
           tap('newStory');
         }
+        if (stories.size !== 5) return 'five short scenes';
       }
     }
   }
+
   tap('english');
+  set('theme','day');
+  sample([443,0,0,1], () => set('count',5));
+  if (phrase() !== 'Riya loves hiking near Kinnaur' || possibilities() !== 512n * 5n * 16n * 32n) return 'day out with five words';
+  tap('practice');
+  tap('clues');
+  if (marks().join(' ') !== 'near' || el('storyText').querySelectorAll('.gap').length !== 4) return 'fixed word hint';
+  tap('show');
+  set('theme','trip');
+  set('count',9);
+  if (possibilities() !== 512n * 511n * 3n * 128n * 127n * 5n) return 'distinct names and cities';
+  const tripWords = phrase().split(' ');
+  if (tripWords[0] === tripWords[2] || tripWords[5] === tripWords[7]) return 'repeated trip details';
+  tap('hinglish');
+  set('theme','trip');
+  sample([443,16], () => set('count',5));
+  if (phrase() !== 'Riya ko Kinnaur jana hai' || possibilities() !== 512n * 128n) return 'five word Hinglish';
+  set('digit',2);
+  set('symbols',2);
+  allow('@$');
+  tap('practice');
+  tap('clues');
+  if (/@|\$|\d\d/.test(el('storyText').textContent.replace(/\s/g,'').replace(/1ko3/,'').replace('end',''))) return 'numbered suffix leak';
+  tap('show');
+  set('symbols',0);
+  set('digit',0);
+  allow(defaults);
+
+  const threeExamples = {
+    english: ['Aamir loves hiking', 'Aamir visits Delhi', 'Aamir orders chai',
+      'Aamir watches comedies', 'Aamir loves cricket', 'Aamir packs popcorn', 'Aamir loves jazz'],
+    hinglish: ['Chalo hiking karein', 'Chalo Delhi chalein', 'Aamir chai lao',
+      'Chalo comedies dekhein', 'Chalo cricket dekhein', 'Chalo popcorn khayein', 'Chalo jazz sunein']
+  };
+  for (const lang of ['english','hinglish']) {
+    tap(lang);
+    set('count',3);
+    for (const [i,theme] of themes.entries()) {
+      sample([0,0,0], () => set('theme',theme));
+      if (phrase() !== threeExamples[lang][i] || story() !== phrase()+'.' ||
+          el('rating').textContent === 'Strong' || el('shortNote').hidden) return 'three-word phrase';
+      tap('practice');
+      tap('clues');
+      if (marks().length || el('storyText').querySelectorAll('.gap').length !== 3) return 'three word gaps';
+      tap('show');
+    }
+  }
+  set('theme','trip');
+  sample([0,16,0], () => set('count',3));
+  if (phrase() !== 'Chalo Kinnaur chalein' || possibilities() !== 8n * 128n * 3n) return 'three-word Hinglish trip';
+  tap('english');
+  set('theme','day');
+  sample([443,0,0], () => set('count',3));
+  if (phrase() !== 'Riya loves hiking' || possibilities() !== 512n*8n*16n) return 'three-word English activity';
+  set('digit',2);
+  set('symbols',2);
+  allow('@$');
+  for (const sep of [' ', '_', '-', '.', '!']) {
+    set('sep',sep);
+    tap('copy');
+    await Promise.resolve();
+    if (copied !== phrase() || !copied.startsWith(['Riya','loves','hiking'].join(sep)) ||
+        !/\d{2}[@$]{2}$/.test(copied) || copied.split(sep).length !== 3) return 'three words copied with ending';
+  }
+  set('digit',0);
+  set('symbols',0);
+  allow(defaults);
+  set('sep',' ');
+  const writeLine = text => {
+    el('lines').value = text;
+    el('lines').dispatchEvent(new Event('input'));
+  };
+  tap('editLines');
+  tap('full');
+  set('lineSep',' ');
+  writeLine('Riya loves');
+  if (!el('preview').textContent.includes('1 random word (3 words total)')) return 'two plus one preview';
+  sample([0], () => tap('applyLines'));
+  if (phrase() !== 'Riya loves hiking' || possibilities() !== 16n) return 'two plus one';
+  tap('editLines');
+  writeLine('I love long walks');
+  if (!el('applyLines').disabled || !el('preview').textContent.includes('4 words')) return 'full line overflow';
+  writeLine('I love hiking');
+  tap('applyLines');
+  if (phrase() !== 'I love hiking' || possibilities() !== 1n || el('rating').textContent !== 'Personal line') return 'line fills three';
+  tap('editLines');
+  writeLine('I love long walks');
+  set('extra',5);
+  tap('applyLines');
+  if (marks().length !== 5 || phrase().split(' ').length !== 5 || possibilities() !== 5n ||
+      !Array.from(el('count').options).find(option => option.value === '3').disabled) return 'longer line fits new total';
+  tap('removeLines');
+  set('count',3);
+  for (const [mode,n] of [['initials',1],['chosen',2],['clueOnly',0]]) {
+    tap('editLines');
+    writeLine('Riya loves');
+    tap(mode);
+    tap('applyLines');
+    if (phrase().split(' ').length !== 3 || marks().length !== 3 || possibilities() !== [65536n,128n,16n][n]) return 'exact personal count';
+    tap('removeLines');
+  }
+
+  // Count prefixes in both languages, even when only one generated slot
+  // remains. Reopening the editor must not convert a total to extra words.
+  for (const language of ['english','hinglish']) {
+    tap(language);
+    set('theme','day');
+    set('count',3);
+    tap('editLines');
+    writeLine(language === 'english' ? 'Riya loves' : 'Chalo hiking');
+    tap('full');
+    set('lineSep','_');
+    tap('applyLines');
+    for (let total = 3; total <= 10; total++) {
+      set('count',total);
+      tap('roll');
+      if (!fits() || marks().length !== total || phrase().split('_').length !== total ||
+          el('count').value !== String(total)) return 'personal exact total';
+      if (language === 'english' && total === 5 && possibilities() !== 16n * 511n) return 'count fresh words only';
+      const result = phrase();
+      tap('practice');
+      tap('clues');
+      if (el('storyText').querySelectorAll('.gap').length + marks().length !== total) return 'personal slots hidden';
+      tap('show');
+      tap('copy');
+      await Promise.resolve();
+      if (copied !== result) return 'personal exact copy';
+    }
+    tap('removeLines');
+  }
+  set('sep',' ');
+  tap('english');
+
+  tap('english');
+  set('theme','day');
+  set('count',5);
+  tap('editLines');
+  tap('full');
+  writeLine('Kitzsteinhorn is');
+  set('lineSep',' ');
+  sample([0,0], () => tap('applyLines'));
+  if (phrase() !== 'Kitzsteinhorn is perfect for hiking' || possibilities() !== 48n) return 'supplied destination';
+  for (let n=4; n<=10; n++) {
+    set('count',n);
+    if (!phrase().startsWith('Kitzsteinhorn is ') || marks().length !== n) return 'destination phrase length';
+  }
+  tap('removeLines');
+  // Use the same user word in each position-sensitive template and check
+  // that fixed connecting words consume slots without adding random choices.
+  for (const lang of ['english','hinglish']) {
+    tap(lang);
+    set('count',4);
+    set('sep',' ');
+    tap('editLines');
+    tap('full');
+    set('lineSep',' ');
+    writeLine('Riya');
+    tap('applyLines');
+    for (const topic of themes) {
+      set('theme',topic);
+      for (let n=4; n<=10; n++) {
+        set('count',n);
+        const before = phrase();
+        if (el('copy').disabled || !before.startsWith('Riya ') || before.split(' ').length !== n ||
+            story() !== before + '.' || !fits()) return 'personal phrase grammar ' + lang + topic + n;
+      }
+    }
+    tap('removeLines');
+  }
+  set('theme','trip');
+  sample([0,16,0], () => set('count',4));
+  if (phrase() !== 'Mujhe Kinnaur jana hai') return 'four-word Hinglish';
+  set('count',7);
+  tap('independent');
+  if (el('themeTitle').textContent !== 'Story theme' || marks().length !== 7) return 'independent toggle';
+  const unchanged = phrase();
+  set('theme','picnic');
+  if (phrase() !== unchanged) return 'story replaced independent words';
+  tap('independent');
+  if (el('themeTitle').textContent !== 'Theme' || story() !== phrase() + '.') return 'return to sentence';
+  tap('english');
+  set('count',3);
+
+  set('theme','trip');
+  tap('hinglish');
+  set('theme','trip');
+  set('count',5);
+  tap('editLines');
+  tap('full');
+  set('lineSep',' ');
+  writeLine('Mujhe Kinnaur');
+  sample([1], () => tap('applyLines'));
+  if (phrase() !== 'Mujhe Kinnaur kal jana hai' || possibilities() !== 3n) return 'Hinglish supplied words';
+  tap('removeLines');
+  sample([16,12,0], () => set('preset','easy'));
+  if (story() !== 'Kinnaur mein meri nazar billi par padi aur maine camera nikala.') return 'short Hinglish action';
+  tap('newStory');
+  if (marks().join(' ') !== 'Kinnaur mein billi aur camera' || story() !== 'Kinnaur mein humne billi aur camera ki photo li.') return 'Hinglish links';
+  tap('english');
+  set('count',6);
+  if (!el('independent').checked) tap('independent');
   set('preset','standard');
   set('theme','any');
+  // All four forms have three variable details. The other words are fixed
+  // clues. Use only fixtures inside the browser's temporary offline profile.
+  const shortTotals = {day:1048576n, trip:1835008n, meal:4194304n, movie:1048576n,
+    cricket:1835008n, picnic:8388608n, concert:4194304n};
+  for (const language of ['english','hinglish']) {
+    tap(language);
+    set('count','short');
+    for (const theme of themes) {
+      const sentences = new Set();
+      for (let form=0; form<4; form++) {
+        sample([form,0,0,0], () => set('theme',theme));
+        const line = phrase();
+        const expected = theme === 'day' && !form
+          ? (language === 'english' ? 'Aamir loves hiking near Kitzsteinhorn' : 'Aamir ko Kitzsteinhorn mein hiking pasand hai') : '';
+        if (expected && line !== expected) return 'short travel phrase';
+        if (el('count').value !== 'short' || el('preset').value !== 'custom' ||
+            possibilities() !== shortTotals[theme] || el('rating').textContent !== 'Easier to guess' ||
+            el('shortNote').hidden || !el('shortNote').textContent.includes('Balanced')) return 'short phrase warning';
+        if (!fits() || marks().length > 10 || marks().join(' ') !== line ||
+            story() !== line+'.' || line.includes('{') || /\d/.test(line)) return 'simple standalone line';
+        sentences.add(line);
+        tap('newStory');
+        if (phrase() !== line || marks().join(' ') !== line || !story().endsWith(line+'.')) return 'same short phrase';
+        tap('practice');
+        tap('clues');
+        if (el('storyText').querySelectorAll('.gap').length !== 3) return 'three short details';
+        tap('show');
+      }
+      if (sentences.size !== 4) return 'distinct natural forms';
+    }
+  }
+  set('sep','_');
+  set('theme','trip');
+  set('digit',2);
+  set('symbols',2);
+  allow('@$');
+  const shortEnding = phrase();
+  if (!/_/.test(shortEnding) || !/\d{2}[@$]{2}$/.test(shortEnding) ||
+      possibilities() !== shortTotals.trip * 400n) return 'short phrase ending';
+  tap('copy');
+  await Promise.resolve();
+  if (copied !== shortEnding) return 'short phrase copy';
+  tap('practice');
+  tap('clues');
+  if (/[@$]/.test(phrase() + story())) return 'short phrase concealed ending';
+  tap('show');
+  set('digit',0);
+  set('symbols',0);
+  allow(defaults);
+  set('sep',' ');
+  tap('english');
+  if (el('count').value !== 'short') return 'keep short mode on language change';
+  set('theme','trip');
+  tap('editLines');
+  el('lines').value = 'My test';
+  el('lines').dispatchEvent(new Event('input'));
+  tap('full');
+  set('extra','short');
+  set('lineSep',' ');
+  if (!el('preview').textContent.includes('short English phrase')) return 'short personal preview';
+  tap('applyLines');
+  if (!phrase().startsWith('My test ') || possibilities() !== shortTotals.trip) return 'short personal prefix';
+  tap('removeLines');
+  set('preset','standard');
+  if (el('count').value !== 'auto' || el('rating').textContent !== 'Strong') return 'short to balanced sentence';
+  set('count',6);
+  if (!el('independent').checked) tap('independent');
+  set('preset','standard');
+  set('theme','any');
+
   for (const [digits, symbols] of [[1,0], [0,2], [3,2], [10,10]]) {
     set('digit',digits);
     set('symbols',symbols);
@@ -268,13 +626,14 @@ async function exerciseApp() {
   tap('show');
   if (phrase() !== travel) return 'Hinglish restore';
   set('count',6);
+  tap('independent');
   const beforeLines = possibilities();
   tap('editLines');
   el('lines').value = 'Chalo Goa chalein';
   el('lines').dispatchEvent(new Event('input'));
   tap('initials');
   tap('applyLines');
-  if (!phrase().startsWith('CGc') || possibilities() !== beforeLines || !/\d{4}[@$]{3}$/.test(phrase())) return 'personal prefix';
+  if (!phrase().startsWith('CGc') || marks().length !== 7 || possibilities() >= beforeLines || !/\d{4}[@$]{3}$/.test(phrase())) return 'personal prefix';
   for (const sep of [' ', '_', '-', '.', '!']) {
     set('sep',sep);
     if (!/\d{4}[@$]{3}$/.test(phrase())) return 'separator and ending';
@@ -306,6 +665,9 @@ async function exerciseApp() {
   if (possibilities() !== 1n || el('bits').textContent !== 'No randomness') return 'fixed ending';
   tap('resetSymbols');
   if (el('allowedSymbols').value !== defaults) return 'reset symbols';
+  set('preset','standard');
+  if (el('count').value !== 'auto' || !phrase().includes('On') ||
+      el('rating').textContent !== 'Strong') return 'my line only to balanced';
   tap('editLines');
   set('extra','auto');
   set('lineSep','_');
@@ -334,5 +696,8 @@ async function exerciseApp() {
   tap('english');
   set('count',6);
   set('preset','standard');
+  set('count','auto');
+  set('theme','day');
+  set('sep',' ');
   return 'ok';
 }

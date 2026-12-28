@@ -36,117 +36,115 @@ that helps you remember your passwords
 through stories.
 
 9
-00:00:22,240 --> 00:00:23,380
-See that tiger?
+00:00:22,280 --> 00:00:24,420
+Balanced starts with a little scene.
 
 10
-00:00:23,520 --> 00:00:26,920
-He's on a train now,
-but your password hasn't changed.
+00:00:25,080 --> 00:00:27,330
+Two friends share a meal after a hike.
 
 11
-00:00:27,720 --> 00:00:29,280
-Okay, let's hide the words.
+00:00:28,410 --> 00:00:29,670
+Remember what they ate?
 
 12
-00:00:29,460 --> 00:00:30,580
-What came first?
+00:00:30,690 --> 00:00:32,700
+Hide the words, show the clues,
 
 13
-00:00:30,980 --> 00:00:32,200
-Need a hint?
+00:00:33,030 --> 00:00:34,840
+and reveal one word at a time.
 
 14
-00:00:33,650 --> 00:00:35,000
-Tiger...
+00:00:35,640 --> 00:00:36,600
+Too long?
 
 15
-00:00:35,240 --> 00:00:36,720
-then moonlight.
+00:00:36,960 --> 00:00:39,000
+Under Total words, pick five.
 
 16
-00:00:37,360 --> 00:00:38,730
-How many did you get?
+00:00:39,800 --> 00:00:41,920
+Riya loves hiking near Kinnaur.
 
 17
-00:00:39,100 --> 00:00:40,650
-Want a whole sentence?
+00:00:42,980 --> 00:00:45,290
+Choose any number from three to ten,
 
 18
-00:00:40,720 --> 00:00:42,460
-Pick from six themes.
+00:00:45,500 --> 00:00:47,220
+and the whole sentence fits.
 
 19
-00:00:42,520 --> 00:00:45,100
-Let's try movie night in English.
+00:00:48,130 --> 00:00:50,490
+Prefer independent random words?
 
 20
-00:00:46,040 --> 00:00:47,190
-Prefer Hinglish?
+00:00:50,960 --> 00:00:52,810
+You can change their memory story
 
 21
-00:00:47,220 --> 00:00:50,870
-Here's the same idea,
-with a trip from Delhi to Agra.
+00:00:52,900 --> 00:00:54,550
+without changing your password.
 
 22
-00:00:51,400 --> 00:00:52,850
-Passphrase too long?
+00:00:56,110 --> 00:00:57,530
+Now switch to Hinglish
 
 23
-00:00:53,050 --> 00:00:55,620
-Pick a lower number
-under “Random words”.
+00:00:57,670 --> 00:00:59,290
+and try the travel theme.
 
 24
-00:00:55,850 --> 00:00:58,050
-Fewer words are easier to guess.
-
-25
-00:00:58,600 --> 00:01:00,800
+00:01:00,630 --> 00:01:03,030
 Or start with a line of your own.
 
+25
+00:01:03,490 --> 00:01:05,770
+See how those first two words
+
 26
-00:01:01,380 --> 00:01:03,450
-This one's about a trip to Goa.
+00:01:05,900 --> 00:01:07,910
+count toward the five we picked?
 
 27
-00:01:03,770 --> 00:01:05,460
-Let's use the initials.
+00:01:08,600 --> 00:01:10,860
+Short patterns can be easy to guess.
 
 28
-00:01:06,280 --> 00:01:08,610
-Wordroll adds fresh random words.
+00:01:11,280 --> 00:01:13,950
+For a real account,
+let's go back to Balanced.
 
 29
-00:01:09,110 --> 00:01:11,100
+00:01:15,110 --> 00:01:17,100
 Need digits or symbols?
 
 30
-00:01:11,370 --> 00:01:12,790
+00:01:17,370 --> 00:01:18,790
 Under Advanced settings,
 
 31
-00:01:12,860 --> 00:01:15,490
+00:01:18,860 --> 00:01:21,490
 let's add three digits and two symbols.
 
 32
-00:01:16,270 --> 00:01:19,200
+00:01:22,270 --> 00:01:25,200
 You can even choose which symbols to use.
 
 33
-00:01:20,300 --> 00:01:21,700
+00:01:26,300 --> 00:01:27,700
 Still hard to remember?
 
 34
-00:01:21,990 --> 00:01:23,620
+00:01:27,990 --> 00:01:29,620
 Click “Copy password”.
 
 35
-00:01:23,930 --> 00:01:27,290
+00:01:29,930 --> 00:01:33,290
 Then paste it into a password vault
 you trust,
 
 36
-00:01:27,500 --> 00:01:28,810
+00:01:33,500 --> 00:01:34,810
 and save it there.

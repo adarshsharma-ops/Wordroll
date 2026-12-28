@@ -2,7 +2,7 @@
 <html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-To8jOtrbKPZVtiy4RvFM6pEX7ItQQfA3DCCKkDcYFVc='; style-src 'sha256-VtWCSERUqNprtkvp+KM3leEs5iZkoVJfEcVAjypt1b8='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-LY2odGWku6qV8W/r4xAdZ/o8fVTZl4fEKdphC6fb0EI='; style-src 'sha256-oKnSI2Dufj6IUAoQ597gFygnF1oVXJIt/Xv1XIfNP4U='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>Wordroll · Offline passphrase generator</title>
@@ -98,7 +98,7 @@ details[open] summary svg {transform:rotate(180deg)}
 #resetSymbols:hover {text-decoration:underline}
 #symbolHelp,#symbolError {color:var(--quiet);font-size:13px;margin-top:5px}
 #symbolError {color:#923519}
-#capsField {display:flex;align-items:center;min-height:37px;cursor:pointer;font-size:14px;gap:10px}
+#independentField,#capsField {display:flex;align-items:center;min-height:37px;cursor:pointer;font-size:14px;gap:10px}
 mark.ending {font:600 .93em/1.45 var(--mono);letter-spacing:.02em}
 input[type=checkbox] {accent-color:var(--pine);width:19px;height:19px;margin:0}
 #space {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;margin-top:20px;border-top:1px solid #456459;padding-top:15px;font-size:13px;color:#c2d6cb}
@@ -145,6 +145,7 @@ input[type=checkbox] {accent-color:var(--pine);width:19px;height:19px;margin:0}
 #newStory {color:var(--accent);font-size:14px}
 #newStory svg {width:17px;height:17px}
 #storyText,#practiceHelp {margin:12px 0 20px;font:400 21px/1.62 var(--serif);color:#243a30;overflow-wrap:anywhere;text-wrap:pretty}
+#storyText {white-space:pre-line}
 #storyText.sentence {font-size:20px}
 #cueText {white-space:pre-line;overflow-wrap:anywhere;padding:11px 15px;margin:10px 0 0;background:#f4f7f0;border-left:3px solid #91aa78}
 mark {color:#133b31;font-weight:600;background:linear-gradient(transparent 24%,#e2f6ac 24% 95%,transparent 95%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
@@ -260,7 +261,7 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
   .settings {grid-template-columns:minmax(0,1fr);gap:3px;margin-top:0}
   #separatorField {font-size:14px}
   #sep {font-size:16px;width:56%}
-  #capsField {min-height:44px;gap:7px;font-size:13px}
+  #independentField,#capsField {min-height:44px;gap:7px;font-size:13px}
   .extras {margin-top:6px}
   .extras select {font-size:16px}
   #space {font-size:12px;margin-top:15px;padding-top:12px}
@@ -364,7 +365,7 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
 <div class="hero">
   <div>
     <h1>Strong passwords. <em>Memorable stories.</em></h1>
-    <p>Get a random password and a short story to help you remember it.</p>
+    <p>Choose a sentence you can picture and practice remembering it.</p>
   </div>
   <svg class="flight" viewBox="0 0 260 116" aria-hidden="true">
   <path d="M2 78c40 27 113-5 102-42C95 10 65 33 80 62c20 39 70 17 98-8" stroke="#789580" stroke-width="1.8" stroke-dasharray="4 6"/>
@@ -399,9 +400,10 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
       <option value="custom">Custom</option>
     </select></div>
   </div>
-  <label class="field" id="countField">Random words<select id="count" aria-describedby="modeHint" autocomplete="off"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+  <label class="field" id="countField">Total words<select id="count" aria-describedby="modeHint" autocomplete="off"><option value="auto" selected>Sentence</option><option value="short">Short phrase</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
   <label class="field" id="themeField"><span id="themeTitle">Story theme</span><select id="theme" autocomplete="off" aria-describedby="modeHint">
     <option value="any">Surprise me</option>
+    <option value="day" selected>Day out</option>
     <option value="trip">Travel</option>
     <option value="meal">Café order</option>
     <option value="movie">Movie night</option>
@@ -442,6 +444,7 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
     <p id="symbolHelp">Keep only symbols the site accepts.</p>
     <p id="symbolError" role="alert" hidden>Enter at least one symbol like ! or #. Leave out letters, numbers and spaces.</p>
   </div>
+  <label id="independentField" hidden><input id="independent" type="checkbox" autocomplete="off">Use independent random words</label>
   <label id="capsField"><input id="caps" type="checkbox" autocomplete="off">Capitalize first letter</label>
 </section>
     </details>
@@ -473,8 +476,8 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
     </section>
     <section id="story" class="panel" aria-labelledby="storyTitle" hidden>
       <div class="row">
-        <h2 id="storyTitle"><svg class="book" aria-hidden="true" viewBox="0 0 32 32"><path fill="#e0f5a6" d="M16 9C12 6 7 6 2 6v18q8-1 14 3 6-4 14-3V6q-7 0-14 3Z"/><path fill="white" d="M16 26q-4-5-11-5V4q7 0 11 5 4-5 11-5v17q-7 0-11 5Z"/><path d="M16 9v17M8 10q2 0 5 2m-5 3q2 0 5 2m6-5q3-2 5-2m-5 7q3-2 5-2"/></svg>Memory story</h2>
-        <button id="newStory" title="Change the story and keep this password" aria-description="Keeps the same password"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h2c6 0 8 14 14 14h2m-4-4 4 4-4 4M3 19h2q2 0 4-3m6-8q2-3 4-3h2m-4-4 4 4-4 4"/></svg>Change story</button>
+        <h2 id="storyTitle"><svg class="book" aria-hidden="true" viewBox="0 0 32 32"><path fill="#e0f5a6" d="M16 9C12 6 7 6 2 6v18q8-1 14 3 6-4 14-3V6q-7 0-14 3Z"/><path fill="white" d="M16 26q-4-5-11-5V4q7 0 11 5 4-5 11-5v17q-7 0-11 5Z"/><path d="M16 9v17M8 10q2 0 5 2m-5 3q2 0 5 2m6-5q3-2 5-2m-5 7q3-2 5-2"/></svg><span id="cueLabel">Memory story</span></h2>
+        <button id="newStory" title="Change the story and keep this password" aria-description="Keeps the same password"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h2c6 0 8 14 14 14h2m-4-4 4 4-4 4M3 19h2q2 0 4-3m6-8q2-3 4-3h2m-4-4 4 4-4 4"/></svg><span id="cueButton">Change story</span></button>
       </div>
       <p id="cueText" dir="auto" spellcheck="false" hidden></p>
       <p id="storyText" translate="no" spellcheck="false" dir="ltr" hidden></p>
@@ -508,8 +511,9 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
   </div>
   <p id="modeHelp"></p>
   <div class="fullConfig" id="fullConfig" hidden>
-    <label><span class="pickLabel" id="extraTitle">Extra words</span><select id="extra" autocomplete="off">
-      <option value="0">None</option>
+    <label><span class="pickLabel" id="extraTitle">Total words</span><select id="extra" autocomplete="off">
+      <option value="0">My line only</option>
+      <option value="short">Short phrase</option>
       <option value="3">3 words</option><option value="4">4 words</option><option value="5">5 words</option><option value="6">6 words</option><option value="7">7 words</option><option value="8">8 words</option><option value="9">9 words</option><option value="10">10 words</option>
     </select></label>
     <label><span class="pickLabel">Separator</span><select id="lineSep" autocomplete="off">
@@ -527,16 +531,17 @@ textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertic
 
 <dialog id="help" aria-labelledby="helpTitle">
   <div class="dialogHeader"><h2 id="helpTitle">How Wordroll works</h2><button id="closeHelp" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
-  <p>Choose a language and complexity. Wordroll generates a password instantly. Follow the highlighted words through the story, then hide them to practice.</p>
+  <p>Start with the sentence on screen. The password box shows exactly what to copy. The memory cue adds punctuation and line breaks to help you read it. Hide it to practice.</p>
   <details id="privacyInfo"><summary>Privacy &amp; clipboard</summary>  <p>Wordroll works offline, without an AI model or a server. It keeps the current phrase and story in memory and hides both when you switch tabs. Clear removes them from the page. It cannot recover previous phrases. Use a different phrase for each account.</p>  <p><strong>Copy password</strong> sends the password to your system clipboard, which may keep history or sync with other devices. Clear does not erase the clipboard. For local use only, type the phrase directly and use a trusted browser without extensions that read page content.</p></details>
   <details><summary>Digits &amp; special characters</summary>
     <p>In <strong>Advanced settings</strong>, choose how many random digits and special characters to add. Each can be None or 1–10. Wordroll adds the digits first and the symbols second, right after the final word. Changing these settings keeps the words.</p>
     <p>When you choose special characters, edit <strong>Allowed symbols</strong> to match the site. Enter keyboard punctuation together, without spaces. A symbol can repeat. Reset restores the default choices. This only affects the new ending. Separators, dates, times and your own words can contain other characters.</p>
   </details>
-  <details><summary>How to use your own lines</summary>  <p>Select <strong>Use my own lines</strong> to include your full line, initials or two words. Full line keeps spelling and word order, joining the words with your selected separator. Choose how many random words to add, or select None to use your line alone. It accepts Roman Hindi and English without translating. Clue only shows your text alongside the story and leaves it out of the password. The estimate only counts fresh random choices.</p>  <p><strong>Generate another</strong> keeps your lines and draws fresh random details. Retyping your lines cannot recover randomly chosen words, digits or symbols. <strong>Remove my lines</strong> generates a fresh password without your lines. <strong>Clear</strong> discards both the password and your lines.</p></details>
-  <details><summary>Stories &amp; practice</summary>  <p>The story uses built-in grammar rules and five scenes. It adapts to the random words, so some sentences sound unusual. Choose <strong>Change story</strong> for a new scene with the same password. If you add digits or symbols, the last highlight shows the whole ending to append to the final word.</p>  <p>Keep the story as private as the phrase. <strong>Practice remembering</strong> hides both. <strong>Show clues</strong> brings back the story with numbered gaps. In sentences, include the connecting words too. They stay visible as hints.</p></details>
-  <details><summary>English &amp; Hinglish passwords</summary>  <p>Changing the language, complexity or word count creates a new password. For a themed password choose <strong>Sentence</strong> under Random words in English, or <strong>Auto</strong> with Balanced or Stronger in Hinglish. Changing <strong>Theme</strong> then generates a new sentence. With Easy or an exact word count, <strong>Story theme</strong> changes the scene and keeps the password. Wordroll picks words with your browser’s cryptographic random number generator. English uses the 7,776-word EFF list. Easy English draws three shorter words, each at most five letters long. Repeats are possible.</p>  <p>Hinglish uses Hindi in Roman letters alongside English. Easy uses three lists of 128 entries each. Balanced builds a sentence using a date, two names and a themed plan. Choose Travel, Café order, Movie night, Cricket, Picnic or Concert. Stronger adds a time and one more person. All venue names are invented. Choose <strong>Auto</strong> in Random words to use these patterns. Pick any number from 3 to 10 for exactly that many separate words. This switches complexity to Custom. If you use your own lines, any words or initials you add come first and are extra.</p>  <p>Sentence passwords can exceed 100 characters. Check the length and allowed characters where you plan to use one. Stronger sentences contain a time with a colon.</p></details>
-  <details><summary>How strength is estimated</summary>  <p>When <strong>Advanced settings</strong> is open, the password panel shows how many passwords are possible. Wordroll multiplies the available choices for each detail in your selected pattern, accounting for options already used. Each added digit multiplies the count by ten. Each added symbol multiplies it by the number of distinct allowed symbols. The bit count measures that randomness. Fixed words, personal lines, capitalization and separators earn no extra bits.</p><p>The Strong label compares the generated words or sentence with six random words from the full English list, before any added digits or symbols. Personal text is treated as known. The estimate cannot predict how a site will store your password.</p>  <p>For sentence counts, Wordroll uses 365 calendar dates and, in Stronger, 840 times from 8 am to 9:59 pm. It selects distinct names from 512, distinct stops from 128 destinations for trips, or three distinct dishes from 256 menu items for orders. Other outings use a city, a café, a snack and an activity venue. Venues combine a descriptor, a noun and a venue type. The two stays on a trip have different types.</p></details>
+  <details><summary>How to use your own lines</summary>  <p>Select <strong>Use my own lines</strong> to include your full line, initials or two words. Full line keeps spelling and word order, joining the words with your selected separator. A number under Total words includes your own words. Initials count as one, Two words uses two, and Clue only uses none. Choose My line only to use a full line without extra words. It accepts Roman Hindi and English without translating. Clue only shows your text alongside the story and leaves it out of the password. The estimate only counts fresh random choices.</p>  <p><strong>Generate another</strong> keeps your lines and draws fresh random details. Retyping your lines cannot recover randomly chosen words, digits or symbols. <strong>Remove my lines</strong> generates a fresh password without your lines. <strong>Clear</strong> discards both the password and your lines.</p></details>
+  <details><summary>Stories &amp; practice</summary>  <p>For random words, picture one activity at a time. Follow the highlights from top to bottom. A sentence tells its own story. Choose <strong>Change story</strong> or <strong>Change cue</strong> to practise the same password another way. If you add digits or symbols, the last highlight shows the whole ending to append to the final word.</p>  <p>Keep the story as private as the phrase. <strong>Practice remembering</strong> hides both. <strong>Show clues</strong> brings back the story with numbered gaps. In sentences, include the connecting words too. They stay visible as hints.</p></details>
+  <details><summary>Total words</summary>  <p>Pick any number from 3 to 10 for a sentence of that length. For example, “Riya loves hiking near Kinnaur” has five words. Numbers include words you supply. The separator, digits and symbols add no words. A memory cue can be longer than the password.</p><p>Short, predictable phrases can be easy to guess. Select Balanced or Stronger for real accounts. For 4–10 words, turn on <strong>Use independent random words</strong> in Advanced settings for a word list with a separate story.</p></details>\n  <details><summary>Short phrases</summary>  <p>In <strong>Total words</strong>, choose <strong>Short phrase</strong> and a theme. Wordroll picks one sentence pattern and three details, such as a person, activity and place. The sentence itself is the memory cue. Choose <strong>Change cue</strong> for a different hint. In practice, the connecting words stay visible when you ask for clues.</p><p>Short phrases are easier to guess. Use them for practice. For a real account, choose Balanced or Stronger. Never reuse examples.</p></details>
+  <details><summary>English &amp; Hinglish passwords</summary>  <p>Wordroll starts with a Balanced Day out sentence. Picture who went, what they ate and where they went. Changing the language, complexity or word count creates a new password. For a themed password choose <strong>Sentence</strong> under Total words in English, or <strong>Auto</strong> with Balanced or Stronger in Hinglish. Changing <strong>Theme</strong> then generates a new sentence. Changing the theme of a sentence generates a new password. With independent words, changing the story theme keeps the same password. Wordroll picks words with your browser’s cryptographic random number generator. Independent English words come from the 7,776-word EFF list. Easy English uses a three-word phrase. Repeats are possible.</p>  <p>Hinglish uses Hindi in Roman letters alongside English. Easy uses three lists of 128 entries each. Balanced builds a sentence using a date, two names and a themed plan. Choose Day out, Travel, Café order, Movie night, Cricket, Picnic or Concert. Stronger adds a time and one more person. All venue names are invented. Choose <strong>Auto</strong> in Total words to use these patterns. Picking a number switches complexity to Custom. Your words or initials come first and count toward that total. Sentence, Auto and Short phrase have variable lengths.</p>  <p>Sentence passwords can exceed 100 characters. Check the length and allowed characters where you plan to use one. Stronger sentences contain a time with a colon.</p></details>
+  <details><summary>How strength is estimated</summary>  <p>When <strong>Advanced settings</strong> is open, the password panel shows how many passwords are possible. Wordroll multiplies the available choices for each detail in your selected pattern, accounting for options already used. Each added digit multiplies the count by ten. Each added symbol multiplies it by the number of distinct allowed symbols. The bit count measures that randomness. Fixed words, personal lines, capitalization and separators earn no extra bits.</p><p>The Strong label compares the generated words or sentence with six random words from the full English list, before any added digits or symbols. Personal text is treated as known. The estimate cannot predict how a site will store your password.</p>  <p>For a numbered sentence, only the available options in the variable positions count. Repeated slots such as two cities use distinct choices. Short phrase counts its four sentence patterns and the choices for three details. For Balanced and Stronger sentences, Wordroll uses 365 calendar dates and, in Stronger, 840 times from 8 am to 9:59 pm. Day out uses first names, surnames, three menu items, an activity, a place and a choice of verb and timing. The other sentences use distinct names from 512, distinct stops from 128 destinations for trips, or three distinct dishes from 256 menu items for orders. Other outings use a city, a café, a snack and an activity venue. Venues combine a descriptor, a noun and a venue type. The two stays on a trip have different types.</p></details>
   <details id="sourceInfo"><summary>Word list &amp; license</summary>  <small>Word list adapted from the Electronic Frontier Foundation’s Long Wordlist, with dice codes removed. Source &nbsp; www.eff.org/dice &nbsp; · &nbsp; CC BY 4.0 &nbsp; creativecommons.org/licenses/by/4.0/</small></details>
 </dialog>
 <script>
@@ -1480,22 +1485,393 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     "Juice Soda Lassi Shake Lemonade IceCream Kulfi Dosa Roll Toast Pasta Waffle Kebab Pakora " +
     "Paratha Chaat PavBhaji VadaPav Dhokla Biryani").split(" ");
   const outings = {
-    movie: {venues:["Cinema","Multiplex","Theatre","Talkies","Screens","Cineplex"], action:"mein film dekhi", english:"before a movie at",
-      image:"Popcorn ka ek daana screen par chaand ban gaya!"},
-    cricket: {venues:["Ground","Stadium","Oval","Park","Club","Academy"], action:"mein cricket khela", english:"before playing cricket at",
-      image:"Pehle hi chhakke mein ball ek patang mein atak gayi!"},
-    picnic: {venues:["Garden","Park","Meadow","Valley","Orchard","Farm"], action:"mein picnic manayi", english:"for a picnic at",
-      image:"Basket kholi toh sau titliyan ud gayin!"},
-    concert: {venues:["Arena","Hall","Auditorium","Stadium","Theatre","Dome"], action:"mein concert dekha", english:"before a concert at",
-      image:"Pehla sur sunte hi stage ke upar taare naachne lage!"}
+    movie: {venues:["Cinema","Multiplex","Theatre","Talkies","Screens","Cineplex"], action:"mein film dekhi", english:"before a movie at"},
+    cricket: {venues:["Ground","Stadium","Oval","Park","Club","Academy"], action:"mein cricket khela", english:"before playing cricket at"},
+    picnic: {venues:["Garden","Park","Meadow","Valley","Orchard","Farm"], action:"mein picnic manayi", english:"for a picnic at"},
+    concert: {venues:["Arena","Hall","Auditorium","Stadium","Theatre","Dome"], action:"mein concert dekha", english:"before a concert at"}
   };
   const venues = Object.values(outings).map(item => item.venues);
   const sentenceValid = [names,menu,descriptors,icons,stays,cafes,dates,times,snacks,...venues].every(pool =>
     pool.length > 0 && new Set(pool.map(w => w.toLowerCase())).size === pool.length) &&
     [descriptors,icons,stays,cafes,...venues].every(pool => pool.every(w => /^[A-Z][a-z]+$/.test(w)));
   let connectors = new Set();
+  // Short phrases express a single idea. Each pattern uses exactly three
+  // independent details once. The rest of the sentence provides recall cues.
+  const hills = ("Kitzsteinhorn Kinnaur Manali Shimla Mussoorie Ooty Darjeeling Munnar " +
+    "Leh Ladakh Kasol Kodaikanal Coorg Chamonix Zermatt Interlaken " +
+    "Grindelwald Innsbruck Salzburg Lucerne Davos Bern Banff Jasper " +
+    "Whistler Aspen Boulder Queenstown Wanaka Pokhara Dharamshala Nainital").split(" ");
+  const activities = ("hiking walking trekking cycling camping running birdwatching stargazing " +
+    "climbing sketching painting jogging yoga sightseeing backpacking skating").split(" ");
+  const drinks = ("chai coffee cocoa espresso latte cappuccino mocha tea matcha lemonade lassi juice " +
+    "chaas kombucha soda kanji").split(" ");
+  const meals = ("popcorn samosas sandwiches pizza burgers muffins cookies brownies cake nachos " +
+    "donuts chips pretzels peanuts fries pakoras noodles pasta momos dosas " +
+    "waffles wraps tacos crackers grapes cherries strawberries almonds pistachios " +
+    "chocolate cupcakes cashews").split(" ");
+  const films = ("comedies thrillers mysteries musicals documentaries dramas romances westerns " +
+    "cartoons classics biopics satires shorts blockbusters sequels remakes").split(" ");
+  const genres = ("jazz rock blues pop folk soul metal punk reggae rap funk techno " +
+    "gospel country opera disco").split(" ");
+  const days = "Monday Tuesday Wednesday Thursday Friday Saturday Sunday".split(" ");
+
+  // The two forms in each pair share the same choices and probability.
+  const shortThemes = {
+    day: {pools:{who:names, where:hills, what:activities}, forms:[
+      ["{who} loves {what} near {where}", "{who} ko {where} mein {what} pasand hai"],
+      ["{where} is perfect for {what} with {who}", "{where} mein {who} ke saath {what} karenge"],
+      ["I miss {what} near {where} with {who}", "{who} ke saath {where} mein {what} ka plan hai"],
+      ["{who} and I enjoy {what} near {where}", "Main aur {who} {where} mein {what} karenge"]
+    ]},
+    trip: {pools:{who:names, where:places, when:days}, forms:[
+      ["{who} leaves for {where} on {when}", "{when} ko {who} ke saath {where} jana hai"],
+      ["{when} is for exploring {where} with {who}", "{when} ko {who} ke saath {where} ghoomenge"],
+      ["I reach {where} with {who} on {when}", "{where} mein {who} se {when} ko milenge"],
+      ["{who} and I visit {where} on {when}", "Main aur {who} {when} ko {where} jayenge"]
+    ]},
+    meal: {pools:{who:names, where:places, what:drinks}, forms:[
+      ["{who} orders {what} in {where}", "{who} ko {where} mein {what} chahiye"],
+      ["{who} loves {where} for its {what}", "{where} mein {who} ko {what} pasand hai"],
+      ["Try the {what} in {where} with {who}", "{where} mein {who} ke saath {what} piyenge"],
+      ["I miss having {what} with {who} in {where}", "Main aur {who} {where} mein {what} lenge"]
+    ]},
+    movie: {pools:{who:names, film:films, food:meals}, forms:[
+      ["{who} loves {film} with {food}", "{who} ko {food} ke saath {film} pasand hain"],
+      ["We watch {film} and share {food} with {who}", "{who} ke saath {film} dekhenge aur {food} khayenge"],
+      ["{who} brings {food} when we watch {film}", "{film} dekhte hue {who} ko {food} chahiye"],
+      ["{who} and I like {food} with our {film}", "Main aur {who} {food} ke saath {film} dekhenge"]
+    ]},
+    cricket: {pools:{who:names, where:places, day:days}, forms:[
+      ["{who} plays cricket in {where} every {day}", "{day} ko {who} ka {where} mein match hai"],
+      ["{who} watches cricket in {where} every {day}", "{who} ke saath {day} ko {where} mein cricket dekhenge"],
+      ["{day} means cricket with {who} in {where}", "{where} mein {day} ko {who} ke saath cricket khelenge"],
+      ["{who} practises cricket in {where} every {day}", "{where} mein {who} ki cricket practice {day} ko hai"]
+    ]},
+    picnic: {pools:{who:names, where:places, food:meals}, forms:[
+      ["{who} packs {food} for our {where} picnic", "{who} ko {where} ki picnic par {food} chahiye"],
+      ["We share {food} with {who} on our {where} picnic", "{where} ki picnic par {who} ke saath {food} khayenge"],
+      ["{who} wants {food} for our picnic in {where}", "{where} ki picnic ke liye {who} ko {food} chahiye"],
+      ["{who} brings {food} to our picnic in {where}", "Main aur {who} {where} ki picnic par {food} layenge"]
+    ]},
+    concert: {pools:{who:names, where:places, music:genres}, forms:[
+      ["{who} loves live {music} in {where}", "{who} ko {where} mein live {music} pasand hai"],
+      ["{who} plays {music} in {where}", "{where} mein {who} ka {music} concert hai"],
+      ["I miss hearing {music} with {who} in {where}", "{where} mein {who} ke saath {music} sunenge"],
+      ["{who} and I enjoy {music} in {where}", "Main aur {who} {where} mein {music} sunenge"]
+    ]}
+  };
+
+  const shortValid = Object.values(shortThemes).every(({pools,forms}) =>
+    Object.values(pools).every(pool => pool.length && new Set(pool).size === pool.length &&
+      pool.every(word => /^[A-Za-z]+$/.test(word))) &&
+    forms.length === 4 && forms.every(pair => pair.length === 2 && pair.every(line => {
+      const slots = line.split(" ").filter(token => token.startsWith("{"));
+      return slots.length === Object.keys(pools).length &&
+        Object.keys(pools).every(key => slots.includes("{" + key + "}"));
+    })));
+
+  const shortMode = () => $("count").value === "short";
+  function shortPhrase() {
+    const {pools, forms} = shortThemes[$("theme").value];
+    const pattern = forms[randomIndex(forms.length)][mixed() ? 1 : 0];
+    let count = BigInt(forms.length);
+    const links = new Set();
+    const tokens = pattern.split(" ").map((part, index) => {
+      if (!part.startsWith("{")) {
+        links.add(index);
+        return part;
+      }
+      const pool = pools[part.slice(1, -1)];
+      count *= BigInt(pool.length);
+      return pool[randomIndex(pool.length)];
+    });
+    return {tokens, links, count};
+  }
+
+  const surnames = `Shah Sen Rao Roy Das Kumar Singh Sharma Kapoor Patel Verma Gupta Chopra Mehta Shahane Joshi
+Kashyap Arora Mishra Malhotra Gill Thakur Ahuja Dhillon Khanna Khan Anand Vyas Bose Chawla Mandal Bajaj
+Bansal Kapur Khatri Bedi Gandhi Nair Antony Patil Jain Naik Shukla Reddy Mohan Tiwari Banerjee Shetty
+Iyer Iyengar Ali Hussain Menon Fernandes Dutta Goel Goyal Pandey Chaudhary Saxena Agarwal Bhatia Kohli Dhingra
+Bakshi Chadha Bhatt Pal Dhar Ray Nanda Saini Chandra Prasad Yadav Biswas Thomas Bora Kulkarni Sinha
+Sethi Desai Saha Rajan Batra Shinde Mahajan Puri Sood Saluja Dey Garg Kalra Awasthi Mathur Trivedi
+Dasgupta Bhalla Nayak Suri Kaur Aulakh Sandhu Cheema Johar Bajwa Rana Pillai Chatterjee Lobo George Boseman
+Basu Pathak Tandon Chauhan Bhandari Pandit Jha Datta Ghosh Vaid Rathore Bhat Nakra Soni Varma Raina
+Grewal Dwivedi Mallick Khurana Bhagat Dogra Dhawan Shahid Dagar Burman Deol Walia Raheja Dube Wahid Sikka
+Narang Sehgal Jalan Gulati Bhave Juneja Luthra Negi Mistry Taneja Jindal Dubey Barua Bhatnagar Khosla Sodha
+Singhal Anandpal Khare Dixit Sagar Bal Pant Dutt Babu Tyagi Bisht Thapar Sabharwal Jaiswal Mehra Grover
+Kadam Chavan Kale Shastri Deshmukh Sachdev Rizvi Jadhav Pawar Bhosale More Madan Modi Sahni Gokhale Phadke
+Ganguly Bagchi Deb Ghosal Lahiri Dhanraj Chanda Sarkar Kar Birla Ghoshal Nandi Sanyal Mitra Neogi Ahluwalia
+Kurian Paul Mathew Raj Nambiar Gowda Pai Swamy Raju Kamath Hegde Balan Malik Jacob John Dasan
+Mir Abdi Noor Qureshi Ansari Ahmed Sheikh Mirza Kothari Abbas Rahman Fazal Akhtar Siddiqui Karim Azad
+Mann Sidhu Longia Sodhi Brar Kohar Talwar Bhatti Shergill Sandal Lamba Duggal Vohra Baksh Rege Daswani`.split(/\s+/);
+  const actions = [["shared", "share"], ["ordered", "order"], ["tried", "try"], ["enjoyed", "enjoy"]];
+  const timings = [["before", "pehle"], ["after", "baad"]];
+  const dayValid = names.length === 512 && menu.length === 256 && activities.length === 16 && hills.length === 32 &&
+    actions.length === 4 && timings.length === 2 && surnames.length === 256 && new Set(surnames).size === surnames.length &&
+    surnames.every(word => /^[A-Z][a-z]+$/.test(word));
+
+  // Each entry is one word. Every combination within a row reads as
+  // a three-word phrase. The selected language and theme are public settings.
+  const sports = "cricket batting bowling fielding wicketkeeping".split(" ");
+  const invitations = "Chalo Aao Aaj Kal Phir Saath Abhi Milkar".split(" ");
+  const threeEnglish = {
+    day: [names, "loves enjoys likes prefers misses suggests recommends chooses".split(" "), activities],
+    trip: [names, "visits explores loves misses remembers photographs tours recommends".split(" "), places],
+    meal: [names, "orders loves enjoys prefers serves makes wants brings".split(" "), drinks],
+    movie: [names, "watches loves enjoys likes prefers reviews recommends directs".split(" "), films],
+    cricket: [names, "loves enjoys practises prefers teaches likes misses studies".split(" "), sports],
+    picnic: [names, "packs brings shares loves enjoys wants buys offers".split(" "), meals],
+    concert: [names, "loves plays enjoys likes prefers performs studies teaches".split(" "), genres]
+  };
+  const threeHinglish = {
+    day: [invitations, activities, ["karein", "aazmayein"]],
+    trip: [invitations, places, ["chalein", "ghoomein", "dekhein"]],
+    meal: [names, drinks, ["lao", "banao", "piyo", "mangao"]],
+    movie: [invitations, films, ["dekhein", "lagayein"]],
+    cricket: [invitations, ["cricket", "matches", "highlights", "replays"], ["dekhein", "lagayein"]],
+    picnic: [invitations, meals, ["khayein", "baantein", "mangayein"]],
+    concert: [invitations, genres, ["sunein", "bajayein"]]
+  };
+  const threeValid = [threeEnglish, threeHinglish].every(language =>
+    Object.keys(shortThemes).every(theme => language[theme]?.length === 3 &&
+      language[theme].every(pool => pool.length && new Set(pool).size === pool.length &&
+        pool.every(word => /^[A-Za-z]+$/.test(word)))));
+  const threeMode = () => $("count").value === "3";
+  const exactTotal = value => /^(?:[3-9]|10)$/.test(value);
+  const prefixLength = () => personal?.prefix.length || 0;
+
+  function threePools() {
+    const theme = $("theme").value;
+    const pools = (mixed() ? threeHinglish : threeEnglish)[theme].slice();
+    const prefix = personal?.prefix || [];
+    // A supplied prefix takes the first slots. Handle a few common starters
+    // without sending personal text anywhere or counting it as randomness.
+    if (!mixed() && prefix.length === 1 && /^(i|we|you|they)$/i.test(prefix[0])) {
+      pools[1] = {
+        day: ["love","enjoy","like","prefer","miss"], trip: ["love","miss","visit","explore"],
+        meal: ["like","love","want","order"], movie: ["love","watch","prefer","like"],
+        cricket: ["enjoy","love","like","practise"], picnic: ["pack","bring","love","want"],
+        concert: ["love","enjoy","play","prefer"]
+      }[theme];
+    }
+    if (mixed() && prefix.length === 2 && /^mujhe$/i.test(prefix[0])) {
+      pools[2] = places.includes(prefix[1]) || hills.includes(prefix[1])
+        ? ["jana","ghoomna","dekhna"] : ["chahiye"];
+    }
+    return pools.slice(prefix.length);
+  }
+
+  // In each theme the rows run from 4 to 10 words, English then Hinglish.
+  // Only named slots draw values. Words written literally are free recall clues.
+  const phraseRows = {
+    day: [
+      ["@who @likes @activity @style", "@who @today @activity @do"],
+      ["@who @likes @activity near @hill", "@who ko @activity pasand hai"],
+      ["@who went @active near @hill @past", "@who ke saath @today @activity karenge"],
+      ["@who goes @active near @hill every @day", "@who ke saath @hill mein @activity karenge"],
+      ["@who and @who go @active near @hill @frequency", "@who aur @who @today @hill mein @activity karenge"],
+      ["@who and @who love @activity near @hill in @month", "@who ke saath @hill mein @activity ka plan hai"],
+      ["@who and @who go @active near @hill every @day @period", "@day ko @who ke saath @hill mein @activity karne jayenge"]
+    ],
+    trip: [
+      ["@who @visits @city @frequency", "@pronoun @city @destination hai"],
+      ["@who @visits @city every @month", "@who ko @city jana hai"],
+      ["@who @visits @city with @who @frequency", "@who ke saath @city ghoomne chalenge"],
+      ["@who takes the @period bus to @city", "@day ko @who ke saath @city jayenge"],
+      ["@who and @who @travel to @city every @month", "@who aur @who @day ko @city ghoomne jayenge"],
+      ["@who and @who @travel from @city to @city @frequency", "@who ke saath @day ko @city se @city jayenge"],
+      ["@who and @who @travel together from @city to @city @frequency", "@day ko @who aur @who @city se @city ghoomne jayenge"]
+    ],
+    meal: [
+      ["@who @orders @drink @frequency", "@who ko @drink chahiye"],
+      ["@who @orders @drink after @meal", "@who ko @drink pasand hai"],
+      ["@who @orders @drink and @food @frequency", "@who ko @drink aur @food chahiye"],
+      ["@who @orders @drink and @food after @meal", "@who ko @drink ke saath @food chahiye"],
+      ["@who orders @drink with @who in @city @frequency", "@who ke saath @today @drink aur @food lenge"],
+      ["@who @orders @drink and @food with @who every @day", "@who aur @who @day ko @drink aur @food lenge"],
+      ["@who and @who order @drink and @food every @day @period", "@today @who aur @who @city mein @drink aur @food lenge"]
+    ],
+    movie: [
+      ["@who @watches @films @frequency", "@who @today @film dekhna"],
+      ["@who @watches @films on @week", "@who ko @films pasand hain"],
+      ["@who @watches @films with @who @frequency", "@who ke saath @today @film dekhenge"],
+      ["@who @watches @films with @who on @week", "@who ke saath @food lekar @film dekhenge"],
+      ["@who and @who @watch @films with @food @frequency", "@who ke saath @food khate hue @film dekhenge"],
+      ["@who and @who @watch @films together every @day @period", "@who ke saath @day ko @food lekar @film dekhenge"],
+      ["@who and @who @watch @films and share @food on @week", "@day ko @who ke saath @food khate hue @film dekhenge"]
+    ],
+    cricket: [
+      ["@who @plays cricket @frequency", "@who @today cricket @cricketTask"],
+      ["@who @plays cricket in @city", "@city mein @today cricket khelenge"],
+      ["@who @plays cricket in @city @frequency", "@day ko @city mein cricket khelenge"],
+      ["@who @plays cricket with @who on @week", "@who ke saath @day ko cricket khelenge"],
+      ["@who and @who play cricket in @city @frequency", "@who ke saath @city mein cricket match dekhenge"],
+      ["@who @plays cricket with @who in @city on @week", "@who ke saath @day ko @city mein cricket khelenge"],
+      ["@who and @who play cricket in @city every @day @period", "@day ko @who ke saath @city mein cricket match dekhenge"]
+    ],
+    picnic: [
+      ["@who @brings @food @frequency", "@who @food lekar aana"],
+      ["@who @brings @food for picnics", "@who picnic par @food lao"],
+      ["@who @brings @food for our picnic", "@day ko picnic par @food khayenge"],
+      ["@who @brings @food for our @day picnic", "@who ko picnic ke liye @food chahiye"],
+      ["@who and @who pack @food for the picnic", "@who ke saath @today picnic par @food khayenge"],
+      ["@who @brings @food and @food for our @day picnic", "@day ko @who ke saath picnic par @food khayenge"],
+      ["@who and @who pack @food and @food for the picnic", "@today @who aur @who picnic par @food aur @food khayenge"]
+    ],
+    concert: [
+      ["@who @likes live @music", "@who @today @music sunna"],
+      ["@who @likes @music in @city", "@who ko @music pasand hai"],
+      ["@who @likes live @music in @city", "@who ke saath live @music sunenge"],
+      ["@who enjoys live @music with @who @frequency", "@who ke saath @city mein @music sunenge"],
+      ["@who and @who enjoy live @music in @city", "@who ke saath @day ko live @music sunenge"],
+      ["@who and @who enjoy @music concerts in @city @frequency", "@who aur @who @day ko @city mein @music sunenge"],
+      ["@who and @who enjoy live @music in @city every @month", "@day ko @who ke saath @city mein live @music sunenge"]
+    ]
+  };
+  const slots = {
+    who:names, city:places, hill:hills, activity:activities, drink:drinks,
+    food:meals, films, music:genres, day:days, week:days.map(day => day + "s"),
+    active:"hiking trekking walking cycling running camping birdwatching climbing jogging backpacking skating".split(" "),
+    month:"January February March April May June July August September October November December".split(" "),
+    period:["morning","afternoon","evening"], meal:["breakfast","lunch","dinner","class","work","practice"],
+    visit:["visiting","exploring","photographing"], ideal:["perfect","ideal","great"],
+    style:["outdoors","alone","nearby","outside"], past:["yesterday","recently"],
+    frequency:["often","regularly","weekly","occasionally","sometimes"],
+    like:["love","enjoy","like","prefer","miss"], likes:["loves","enjoys","likes","prefers","misses"],
+    visits:["visits","explores","tours","photographs"],
+    travel:["travel","drive","journey"], orders:["orders","enjoys","buys","gets"],
+    watches:["watches","enjoys","reviews","streams"], watch:["watch","enjoy","stream"],
+    plays:["plays","watches","practises","teaches"], brings:["packs","brings","buys","shares"],
+    film:"comedy thriller documentary musical drama cartoon biopic classic blockbuster".split(" "),
+    today:["Aaj","Kal","Parson"], cricketTask:["khelo","dekho","sikhao"],
+    pronoun:["Mujhe","Humein","Tumhe","Aapko"], destination:["jana","dekhna","ghoomna"], do:["karna","karo","aazmana"]
+  };
+  const rowsValid = Object.values(slots).every(pool => pool.length > 0 &&
+      new Set(pool).size === pool.length && pool.every(word => /^[A-Za-z]+$/.test(word))) &&
+    Object.keys(shortThemes).every(theme => phraseRows[theme]?.length === 7 &&
+      phraseRows[theme].every((pair, i) => pair.length === 2 && pair.every(template => {
+        const parts = template.split(" ");
+        return parts.length === i + 4 && parts.every(part => /^[A-Za-z]+$/.test(part) ||
+          (part.startsWith("@") && Object.hasOwn(slots, part.slice(1))));
+      })));
+
+  const canDrawWords = value => exactTotal(value) && value !== "3";
+  const naturalCount = (value = $("count").value) =>
+    canDrawWords(value) && !$("independent").checked;
+  // Adapt common personal openings without claiming to understand free text.
+  // Every return value covers only the remaining slots after the supplied line.
+  function continuation(prefix, remaining, theme, template) {
+    if (!prefix.length) return template;
+    if (!remaining) return "";
+    const first = prefix[0].toLowerCase();
+    const last = prefix[prefix.length - 1].toLowerCase();
+    if (mixed()) {
+      if (first === "mujhe" && prefix.length <= 2) {
+        const lead = prefix.length === 1 ? "@city " : "";
+        const tail = remaining - (lead ? 1 : 0);
+        const food = [...drinks, ...meals].includes(last);
+        const end = food ? "lena hai" : activities.includes(last) ? "karna hai" : "jana hai";
+        const modifiers = ["", "@today", "@day ko", "@who ke saath",
+          "@today @who ke saath", "@day ko @who ke saath", "@day ko @who ke saath zaroor"];
+        return (lead + modifiers[tail - 2] + " " + end).replace(/ +/g, " ").trim();
+      }
+      if (first === "chalo" && prefix.length === 2) {
+        const end = activities.includes(last) ? "karne chalein" : "ghoomne chalein";
+        const modifiers = ["", "@today", "@day ko", "@who ke saath",
+          "@today @who ke saath", "@day ko @who ke saath", "@day ko @who ke saath phir"];
+        return (modifiers[remaining - 2] + " " + end).trim();
+      }
+      if (prefix.length === 1) {
+        if (first === "chalo" || first === "aao") {
+          const plan = {day:"@activity karein",trip:"@city chalein",meal:"@drink piyen",
+            movie:"@film dekhein",cricket:"cricket khelein",picnic:"@food khayein",concert:"@music sunein"}[theme];
+          const before = ["@today", "@day ko", "@who ke saath", "@today @who ke saath",
+            "@day ko @who ke saath", "@today @who aur @who ke saath", "@day ko @who aur @who ke saath"];
+          return before[remaining-3] + " " + plan;
+        }
+        if (template.startsWith("@who ")) return template.slice(5);
+        // A supplied name takes the place of a companion, not a date or a city.
+        const withName = {
+          trip: {3:"@city ghoomne chalo",6:"ke saath @day ko @city jayenge",
+            9:"ke saath @day ko @city se @city ghoomne jayenge"},
+          meal:{9:"ke saath @today @city mein @drink aur @food lenge"},
+          movie:{9:"ke saath @day ko @food khate hue @film dekhenge"},
+          cricket:{4:"@today cricket khelne chalo",5:"ke saath @today cricket khelenge",
+            9:"ke saath @day ko @city mein cricket match dekhenge"},
+          picnic:{5:"ke saath @today picnic karenge",8:"ke saath @day ko picnic par @food khayenge",
+            9:"ke saath @today picnic par @food aur @food khayenge"},
+          concert:{9:"ke saath @day ko @city mein live @music sunenge"},
+          day:{9:"ke saath @day ko @hill mein @activity karne jayenge"}
+        };
+        return withName[theme][remaining];
+      }
+      return ["", "@today", "@day ko", "@who ke saath", "@today @who ke saath",
+        "@day ko @who ke saath", "@day ko @who ke saath zaroor",
+        "@day ko @who aur @who ke saath", "@day ko @who aur @who ke saath zaroor",
+        "@day ko @who aur @who ke saath phir zaroor"][remaining];
+    }
+    if (last === "is" && prefix.length === 2 && (theme === "trip" || theme === "day")) {
+      const endings = ["worth @visit", "@ideal for @activity", "worth @visit in @month",
+        "@ideal for @activity in @month", "worth @visit with @who in @month",
+        "@ideal for @activity with @who in @month", "worth @visit with @who and @who in @month"];
+      return endings[remaining - 2];
+    }
+    const plural = /^(i|we|they|you)$/.test(first);
+    if (prefix.length === 1 && !plural) return template.slice(5);
+    if (prefix.length === 1 || /^(love|loves|enjoy|enjoys|like|likes|prefer|prefers|miss|misses)$/.test(last)) {
+      const subject = {day:"@activity",trip:"@city",meal:"@drink",movie:"@films",
+        cricket:"cricket",picnic:"@food",concert:"@music"}[theme];
+      const pair = {day:"outdoor @activity",trip:"exploring @city",meal:"morning @drink",
+        movie:"watching @films",cricket:"playing cricket",picnic:"sharing @food",concert:"live @music"}[theme];
+      const length = remaining - (prefix.length === 1 ? 1 : 0);
+      const tail = ["",subject,pair,subject+" with @who",pair+" with @who",
+        subject+" with @who on @week",pair+" with @who on @week",
+        subject+" with @who in @city on @week",subject+" with @who in @city every @day @period"][length];
+      return (prefix.length === 1 ? "@like " : "") + tail;
+    }
+    if (last === "in" || last === "near" || last === "to") {
+      return ("@city " + englishTail(remaining - 1)).trim();
+    }
+    return englishTail(remaining);
+  }
+  function englishTail(length) {
+    return ["", "@frequency", "on @week", "every @day @period", "with @who on @week",
+      "with @who every @day @period", "with @who in @city on @week",
+      "with @who in @city every @day @period",
+      "with @who and @who in @city on @week"][length];
+  }
+
+  function countedPhrase(total) {
+    const prefix = personal?.prefix || [];
+    const theme = $("theme").value;
+    const template = phraseRows[theme][total - 4][mixed() ? 1 : 0];
+    const line = continuation(prefix, total - prefix.length, theme, template);
+    const tokens = [], links = new Set();
+    let count = 1n;
+    // Repeated slots (friends, cities, picnic foods) draw without replacement.
+    const seen = new Map();
+    for (const part of line ? line.split(" ") : []) {
+      if (!part.startsWith("@")) {
+        links.add(tokens.length);
+        tokens.push(part);
+        continue;
+      }
+      const key = part.slice(1);
+      const used = seen.get(key) || new Set();
+      const available = slots[key].filter(word => !used.has(word) &&
+        !(key === "who" && prefix.some(x => x.toLowerCase() === word.toLowerCase())));
+      if (!available.length) throw new Error();
+      const word = available[randomIndex(available.length)];
+      used.add(word);
+      seen.set(key, used);
+      count *= BigInt(available.length);
+      tokens.push(key === "today" && (prefix.length || tokens.length) ? word.toLowerCase() : word);
+    }
+    return {tokens, links, count};
+  }
+
   function sentenceMode() {
-    return $("count").value === "auto" && ["standard", "strong"].includes($("preset").value);
+    return naturalCount() || threeMode() || shortMode() || ($("count").value === "auto" && ["standard", "strong"].includes($("preset").value));
   }
 
   function buildSentence(strong) {
@@ -1526,6 +1902,49 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     }
     const trip = $("theme").value === "trip";
     const [first, second, third] = group(names, strong ? 3 : 2);
+    // One outing. The same random choices have different word orders in
+    // English and Hinglish. Fixed grammar and punctuation add no choices.
+    if ($("theme").value === "day") {
+      const people = [first, second, third].filter(Boolean);
+      const family = group(surnames, people.length);
+      const food = group(menu, 3);
+      const action = draw(actions), timing = draw(timings);
+      const activity = draw(activities), place = draw(hills);
+      if (!mixed()) literal("On");
+      tokens.push(draw(dates));
+      if (mixed()) literal("ko");
+      if (strong) {
+        if (!mixed()) literal("at");
+        tokens.push(draw(times));
+        if (mixed()) literal("par");
+      }
+      people.forEach((name, i) => {
+        if (i === people.length - 1) literal(mixed() ? "aur" : "and");
+        tokens.push(name, family[i]);
+      });
+      if (mixed()) {
+        literal("ne");
+        tokens.push(place);
+        literal("mein");
+        tokens.push(activity);
+        literal("ke");
+        tokens.push(timing[1]);
+      } else tokens.push(action[0]);
+      const dish = value => value[0].toLowerCase() + value.slice(1);
+      tokens.push(dish(food[0]), dish(food[1]));
+      literal(mixed() ? "aur" : "and");
+      tokens.push(dish(food[2]));
+      if (mixed()) {
+        tokens.push(action[1]);
+        literal("kiye");
+      } else {
+        tokens.push(timing[0], activity);
+        literal("near");
+        tokens.push(place);
+      }
+      return {tokens, links, count};
+    }
+
     if (!mixed()) {
       literal("On");
       tokens.push(draw(dates));
@@ -1620,62 +2039,23 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     return {tokens, links, count};
   }
 
-  function sentenceStory() {
-    const trip = $("theme").value === "trip";
-    if (!mixed()) {
-      const setting = storySettings[$("theme").value][0];
-      const cues = [
-        [setting + ", I found a note.", "I folded it into a paper plane and it flew away."],
-        ["The back of a photo read", "Everyone in the picture waved at me."],
-        ["A parrot tapped on my window and announced", "It bowed to a round of applause."],
-        ["My calendar whispered", "The date jumped off the page and into my pocket."],
-        ["My phone lit up with a reminder.", "The whole scene popped out of the screen."]
-      ];
-      const [before, after] = cues[scene];
-      return before + " “" + words.map(() => "@").join(" ") + ".” " + after +
-        (endingText() ? " The final code was $." : "");
-    }
-    const tripImages = [
-      ["Calendar pe ek date circle ki. Uske neeche likha tha", "Dono jagahon ko map par ek laal line se jod diya."],
-      ["Suitcase kholte hi ek note mila", "Note ke saath dono hotels ki keys bhi thi."],
-      ["Station par loudspeaker se meri hi awaaz aayi", "Screen par dono shehron ke naam chamakne lage."],
-      ["Travel diary ke pehle page par likha tha", "Page palta toh raaste ki tasveer dikh gayi."],
-      ["Sapne mein taxi driver se kaha", "Driver ne dono hotels ke beech ek shortcut dikha diya."]
-    ];
-    const mealImages = [
-      ["Fridge par ek bill laga tha", "Bill par teeno cheezon ki chhoti si drawing thi."],
-      ["Group chat mein ek photo aayi. Caption tha", "Pehle chehre yaad karo, phir table par rakhi teen cheezein."],
-      ["Kitchen ki deewar par likha tha", "Teeno orders ek saath hawa mein udne lage."],
-      ["Purani diary mein ek receipt mili", "Receipt par sabke autograph the."],
-      ["Ek waiter ne mic par announce kiya", "Menu ki teen tasveerein ek saath chamak uthi."]
-    ];
-    const outing = outings[$("theme").value];
-    const outingImages = [
-      ["Mere ticket par likha tha", outing?.image],
-      ["Ek photo ke peeche likha tha", "Photo palti toh saare log haath hila rahe the!"],
-      ["Phone par ek reminder aaya", "Alarm bajte hi poora scene mere kamre mein tha!"],
-      ["Calendar ne mujhe yaad dilaya", "Phir woh date uchhal kar meri jeb mein aa gayi!"],
-      ["Ek tote ne poora plan sunaya", "Sabne taali bajayi aur tota selfie lene laga!"]
-    ];
-    const [before, after] = (trip ? tripImages : outing ? outingImages : mealImages)[scene];
-    return before + " “" + words.map(() => "@").join(" ") + ".” " + after +
-      (endingText() ? " Aakhri code tha $." : "");
-  }
-
   function updatePreferences() {
     const sentence = sentenceMode();
+    $("cueLabel").textContent = sentence ? "Memory cue" : "Memory story";
+    $("cueButton").textContent = sentence ? "Change cue" : "Change story";
+    $("newStory").title = sentence ? "Change the cue and keep this password" : "Change the story and keep this password";
     $("themeTitle").textContent = sentence ? "Theme" : "Story theme";
     $("strengthLabel").textContent = sentence ? "Possible sentences" : "Possible passwords";
     $("phrase").classList.toggle("sentence", sentence);
     $("storyText").classList.toggle("sentence", sentence);
-    $("extraTitle").textContent = mixed() ? "Add to my line" : "Extra words";
-    $("capsField").hidden = sentence && !personal?.prefix.length;
+    $("independentField").hidden = !canDrawWords($("count").value);
+    $("capsField").hidden = sentence && !naturalCount() && !shortMode() && !threeMode() && !personal?.prefix.length;
   }
 
   function poolsFor(count) {
     if (count === 0) return [];
     if (!mixed()) return Array(count).fill(easy() ? shortList : list);
-    if (easy()) return [places, hindi, familiar];
+    if (easy() && !threeMode()) return [places, hindi, familiar];
     return Array.from({length: count}, (_, i) => i === 0 ? places : [1, 4, 8].includes(i) ? hindi : nouns);
   }
 
@@ -1684,12 +2064,15 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
   let recentPattern = "standard", englishPattern = "standard";
   const activePattern = () => mixed() ? recentPattern : englishPattern;
   function countValue(value = $("count").value) {
+    if (value === "short") return 3; // three variable details, regardless of sentence length
     return value === "auto" ? presets()[activePattern()] : Number(value);
   }
   function syncCount(next, custom) {
     const select = $("count");
     const allowZero = personal?.mode === "full";
-    if (next === "auto") $("preset").value = activePattern();
+    $("preset").querySelector('[value="easy"]').disabled = !mixed() && prefixLength() > 3;
+    if (next === "short") $("preset").value = "custom";
+    else if (next === "auto") $("preset").value = activePattern();
     else if (Number(next) === 0 && !allowZero) {
       next = presets().standard;
       $("preset").value = "standard";
@@ -1698,8 +2081,18 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     }
 
     const zero = select.querySelector('option[value="0"]');
-    if (allowZero && !zero) select.prepend(new Option("None", "0"));
+    if (allowZero && !zero) select.prepend(new Option("My line only", "0"));
     if (!allowZero && zero) zero.remove();
+    // A full line is never truncated to make it fit a numeric selection.
+    for (const option of select.options) {
+      if (exactTotal(option.value)) option.disabled = Number(option.value) < prefixLength();
+    }
+    if (exactTotal(next) && Number(next) < prefixLength() && (!mixed() || $("preset").value === "custom")) {
+      // Switching presets can make an existing line longer than the preset.
+      // Keep the words and the random part instead of silently removing either.
+      next = "auto";
+      $("preset").value = $("preset").value === "strong" ? "strong" : "standard";
+    }
     if (mixed() && $("preset").value !== "custom") recentPattern = $("preset").value;
     for (const field of [select, $("extra")]) {
       let option = field.querySelector('option[value="auto"]');
@@ -1712,19 +2105,22 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
         option.textContent = {easy:"Auto · 3 + links", standard:"Auto · Balanced", strong:"Auto · Stronger"}[recentPattern];
       }
     }
-    select.value = mixed() && $("preset").value !== "custom" ? "auto" : String(next);
     if (!mixed() && ["standard", "strong"].includes($("preset").value)) {
       englishPattern = $("preset").value;
+      // A preset's numeric default is for independent words only.
+      if (!$("independent").checked) next = "auto";
     }
+    select.value = mixed() && $("preset").value !== "custom" ? "auto" : String(next);
+    if (!canDrawWords(select.value)) $("independent").checked = false;
     if (mixed() || sentenceMode()) {
-      if ($("theme").value === "any") $("theme").value = "trip";
+      if (!$("theme").value || $("theme").value === "any") $("theme").value = "day";
       surprise.remove();
     } else if (!surprise.isConnected) {
       $("theme").prepend(surprise);
     }
   }
 
-  const savedTheme = {english:"any", hinglish:"trip"};
+  const savedTheme = {english:"day", hinglish:"day"};
   const surprise = $("theme").querySelector('[value="any"]');
   const themeName = () => $("theme").selectedOptions[0].textContent;
   function setLanguage(value) {
@@ -1741,74 +2137,191 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     generate();
   }
 
-  // Story-only settings never narrow the random word pools.
+  // Pick the password first. Every @ below consumes one word in its original
+  // position. A story can change without drawing, editing or sorting words.
   const storySettings = {
-    trip: ["On the night train", "conductor", "suitcase", "ticket", "Station par"],
-    meal: ["At a tiny café", "barista", "teapot", "menu", "Cafe mein"],
-    movie: ["On the big screen", "director", "camera", "ticket", "Cinema hall mein"],
-    cricket: ["At the cricket match", "umpire", "bat", "trophy", "Cricket ground par"],
-    picnic: ["At a picnic by the lake", "squirrel", "basket", "blanket", "Picnic ke waqt"],
-    concert: ["At a rooftop concert", "singer", "guitar", "microphone", "Concert mein"]
+    any:     ["", "", ""],
+    day:     ["On our day out, ", "ghoomte waqt ", "the outing"],
+    trip:    ["On the train, ", "", "the journey"],
+    meal:    ["At the café, ", "coffee peete hue ", "the café"],
+    movie:   ["Before the movie, ", "film se pehle ", "the cinema"],
+    cricket: ["Before the match, ", "match se pehle ", "the cricket ground"],
+    picnic:  ["At our picnic, ", "picnic par ", "the picnic"],
+    concert: ["Before the concert, ", "concert se pehle ", "the concert"]
   };
 
-  function mixStory() {
-    // Easy Hinglish includes two fixed connecting words, each with its own practice gap.
-    const simple = [
-      "Kal raat sapne mein @ @ @ @ @ dono hawa mein ud rahe the!",
-      "Meri travel diary mein likha tha, “@ @ @ @ @ dono gayab hain!”",
-      "Train ki khidki se maine dekha ki @ @ @ @ @ race laga rahe the.",
-      "Breaking news! @ @ @ @ @ ki selfie viral ho gayi.",
-      "Film ka naam tha “@ @ @ @ @”. Sabse pehle mera naam aaya!"
-    ];
-    const openers = [
-      "Mujhe @ jana hai. Wahan @ ke paas ek @ chhupa hai.",
-      "Kal @ mein maine ek @ ki photo li. Photo mein ek @ bhi tha!",
-      "Meri train @ pahunchi. Platform par @ ke peeche ek @ dikha.",
-      "Aaj @ ke bazaar mein @ ke saath ek @ free mila!",
-      "Sapne mein @ ka raasta yaad nahi aaya. Ek @ ne mujhe @ ka sketch dikhaya."
-    ];
-    const extra = [
-      " Phir hawa mein ek @ dikha.",
-      " Neeche @ ki photo thi.",
-      " Photo se ek @ bahar aaya.",
-      " Usne @ ka mask pehna tha.",
-      " Maine usko ek @ diya.",
-      " Badle mein mujhe @ ka sticker mila.",
-      " Sticker ke neeche ek @ tha!"
-    ];
-    let body;
-    const place = storySettings[$("theme").value][4];
-    if ($("theme").value === "trip") {
-      body = easy() ? simple[scene] : openers[scene] + extra.slice(0, words.length - 3).join("");
-    } else {
-      const moments = [
-        "ki ek photo mili. Photo se ek @ bahar aaya!",
-        "ke paas ek @ hawa mein ghoom raha tha!",
-        "ne ek @ ka peechha kiya!",
-        "ka poster laga tha. Us par ek @ chamak raha tha!",
-        "ke peeche se ek @ uchhal kar aaya!"
-      ];
-      body = place + " " + (easy() ? simple[scene][0].toLowerCase() + simple[scene].slice(1)
-        : "ek kahani suni. @ mein @ " + moments[scene] + extra.slice(0, words.length - 3).join(""));
+  function sentenceStory() {
+    if (shortMode()) {
+      const cues = mixed() ? ["", "Kaun?", "Kya yaad aaya?", "Scene socho.", "Ab poori line yaad karo."] :
+        ["", "Who comes to mind?", "Picture the scene.", "Which words stood out?", "Recall the whole line."];
+      return (scene ? cues[scene] + "\n" : "") + words.map(() => "@").join(" ") + ".";
     }
-    return body + (endingText() ? " Aakhri code tha $." : "");
+    // A complete sentence is already a story. Offer a short cue only on request.
+    const theme = $("theme").value;
+    if (theme === "day") {
+      const extraPerson = $("preset").value === "strong";
+      const when = extraPerson ? 4 : 2;
+      const afterPeople = when + (extraPerson ? 7 : 5);
+      const firstFood = afterPeople + (mixed() ? 6 : 1);
+      const details = words.map(() => "@");
+      if (!mixed()) details[when - 1] += ",";
+      if (extraPerson) details[when + 1] += ",";
+      details[firstFood] += ",";
+      // Read the same tokens in three short groups.
+      const middle = mixed() ? afterPeople + 1 : afterPeople;
+      const last = mixed() ? firstFood : firstFood + 4;
+      const prompt = mixed() ? ["", "Kaun saath tha?", "Kahan gaye?", "Kya khaya?", "Kab gaye?"] :
+        ["", "Who went together?", "Where did they go?", "What did they eat?", "When did they go?"];
+      return (scene ? prompt[scene] + "\n" : "") + [details.slice(0,middle), details.slice(middle,last), details.slice(last)]
+        .map(line => line.join(" ")).join("\n") + ".";
+    }
+    const cues = mixed()
+      ? ["", "Kaun sa din tha?", "Kaun saath tha?", "Jagah yaad hai?", "Aankhein band karke socho."]
+      : ["", "What day was it?", "Who was there?", "Picture " + storySettings[theme][2] + ".", "Imagine the group photo."];
+    // Keep the same words. Only the story adds line breaks at natural pauses.
+    const travel = theme === "trip";
+    const meal = theme === "meal";
+    const before = travel ? ["went", "to"] : meal ? ["ordered", "from"] : ["from", "for", "before"];
+    const after = travel ? ["saath", "se"] : ["ne", "se"];
+    const dateEnd = $("preset").value === "strong" ? 3 : 1;
+    const body = words.map((word, i) => {
+      if (!i) return "@";
+      const prev = words[i - 1];
+      const pause = mixed() ? after.includes(prev) || (prev === "aur" && words[i - 2] === "kiya")
+        : before.includes(word);
+      const comma = !mixed() && (i - 1 === dateEnd || (meal && words[i - 2] === "ordered"));
+      return (comma ? "," : "") + (pause ? "\n" : " ") + "@";
+    }).join("");
+    return (cues[scene] ? cues[scene] + "\n" : "") + body + ".";
+  }
+
+  // Pairs first, then groups of three for longer phrases. Never make the
+  // reader keep track of more than three new words in a single beat.
+  function groupsOf(items) {
+    const groups = [];
+    const size = items.length <= 6 ? 2 : 3;
+    for (let i = 0; i < items.length; i += size) groups.push(items.slice(i, i + size));
+    return groups;
+  }
+
+  function joinClues(items, conjunction) {
+    const last = items[items.length - 1];
+    return items.length === 1 ? last : items.slice(0, -1).join(", ") + conjunction + last;
+  }
+
+  // A sketch can hold things that would be unlikely to meet in real life.
+  // If a word is hard to draw, use a word game for the whole scene instead.
+  const surroundings = new Set("moonlight sunlight sunshine rain snow fog mist shade darkness mud water grass".split(" "));
+  const bags = new Set("sugar salt flour rice wheat coffee popcorn candy sand".split(" "));
+  function picture(word) {
+    if (bags.has(word)) return "a bag of @";
+    switch (roles.get(word)) {
+      case "N": case "H":
+        if (/^(one|once|euro|eul|ewe|uni(corn|cycle|form|fy|lateral|on|que|sex|t$|v)|us(er|ual|e)|ut(ensil|ili|op)|ureth|urol)/.test(word)) return "a @";
+        return /^(?:[aeiou]|hour|honest|honor|heir)/.test(word) ? "an @" : "a @";
+      case "M": case "P": return "some @";
+      default: return null;
+    }
+  }
+
+  function sketch(group) {
+    if (group.length === 2 && surroundings.has(group[1]) && picture(group[0])) {
+      return picture(group[0]) + " in the @";
+    }
+    if (group.length === 2 && roles.get(group[0]) === "A" && ["N", "H"].includes(roles.get(group[1]))) {
+      return (/^[aeiou]/.test(group[0]) ? "an" : "a") + " @ @";
+    }
+    const objects = group.map(picture);
+    return objects.every(Boolean) ? joinClues(objects, " and ") : null;
+  }
+
+  function englishStory(setting) {
+    const groups = groupsOf(words);
+    const drawings = groups.map(sketch);
+    const illustrated = drawings.every(Boolean);
+    const prompts = illustrated ? drawings : groups.map(group => joinClues(group.map(() => "“@”"), " and "));
+    const scenes = illustrated ? [
+      ["I drew #.", "You added #.", "We sketched #.", "We finished with #."],
+      ["I painted # on the left.", "You painted # in the middle.", "We added # above.", "On the right we painted #."],
+      ["My album opens with #.", "The next page shows #.", "I turn to #.", "The last page shows #."],
+      ["I made stickers of #.", "You made stickers of #.", "We traded for #.", "We saved # for last."],
+      ["We put # on a poster.", "I added #.", "You drew #.", "We left room for #."]
+    ] : [
+      ["I started a crossword with #.", "You filled in #.", "We worked out #.", "We finished it with #."],
+      ["We played a word game. I guessed #.", "You guessed #.", "We worked out # together.", "We won with #."],
+      ["I began a word chain with #.", "You added #.", "I followed with #.", "We ended with #."],
+      ["I found # in a word search.", "You spotted #.", "We circled #.", "We found # last."],
+      ["We played word bingo. I marked #.", "You called #.", "I crossed off #.", "I won with #."]
+    ];
+    const lines = prompts.map((prompt, i) => {
+      const line = scenes[scene][i === prompts.length - 1 ? 3 : i];
+      return line.replace("#", prompt);
+    });
+    if (setting) lines[0] = setting + lines[0].replace(/^(We|My)/, s => s.toLowerCase());
+    return lines.join("\n");
+  }
+
+  // A short Hinglish phrase always starts with a place. When the last
+  // word suggests an everyday action, use it directly in the first scene.
+  function shortHinglish(last) {
+    const and = easy() ? " @ " : " aur ";
+    if (["camera", "phone", "tablet"].includes(last)) {
+      return "meri nazar @ par padi" + and + "maine @ nikala.";
+    }
+    if (["bus", "train", "car", "bike", "taxi", "jeep", "auto", "scooter", "cycle", "boat"].includes(last)) {
+      return "humne @ ki photo li" + and + "@ se ghar laute.";
+    }
+    if (["hotel", "shop", "temple", "fort", "station", "school", "market", "park", "beach"].includes(last)) {
+      return "humne @ ki photo li" + and + "@ ka raasta poochha.";
+    }
+    if (["pen", "pencil", "crayon", "marker", "chalk"].includes(last)) {
+      return "maine @ ko dekha" + and + "@ se uska sketch banaya.";
+    }
+    return "";
+  }
+
+  function hinglishStory(setting) {
+    // The first word is always a place. Easy includes "mein" and "aur"
+    // in the password, so give both their own highlights and recall gaps.
+    const start = easy() ? "@ @ " : "@ mein ";
+    if (scene === 0 && (easy() || words.length === 3)) {
+      const action = shortHinglish(words[words.length - 1]);
+      if (action) return start + setting + action;
+    }
+    const groups = easy() ? ["@ @ @"] : groupsOf(words.slice(1)).map(group =>
+      joinClues(group.map(() => "@"), " aur "));
+    const scenes = [
+      ["maine # ka sketch banaya.", "Tumne # bhi draw kiya.", "Humne # ke saath sketch poora kiya."],
+      ["humne # ki photo li.", "Phir # ki baari aayi.", "Aakhir mein # ki photo li."],
+      ["maine # ke stickers chune.", "Tumne # ke stickers liye.", "Humne # ke stickers bhi le liye."],
+      ["maine # ke cards uthaye.", "Tumhe # ke cards mile.", "Aakhir mein # ke cards bache."],
+      ["maine # ka poster banaya.", "Tumne # bhi draw kiya.", "Humne # se poster poora kiya."]
+    ];
+    const lines = groups.map((group, i) => scenes[scene][i].replace("#", group));
+    return start + setting + lines.join("\n");
   }
 
   function storyWithLines(prefixSize) {
-    const slots = Array(prefixSize).fill("@").join(" ");
-    const holders = mixed() ? ["Meri diary", "Mere ticket", "Mere card", "Mere map", "Menu"] :
-      ["My diary", "My ticket", "My invitation", "My map", "My menu"];
     const setting = storySettings[$("theme").value];
-    const context = !words.length && setting ? (mixed() ? setting[4] + " " : setting[0] + ", ") : "";
-    const intro = !prefixSize ? "" : mixed()
-      ? holders[scene] + " par likha hai “" + slots + ".” "
-      : holders[scene] + " reads “" + slots + ".” ";
-    if (!words.length) {
-      const opening = context ? context + intro[0].toLowerCase() + intro.slice(1) : intro;
-      const code = mixed() ? "Aakhri code tha $." : "The final code is $.";
-      return opening + (endingText() ? code : "");
+    if (naturalCount() || threeMode() || (prefixSize && exactTotal($("count").value) && words.length < 3)) {
+      const cues = mixed() ? ["", "Pehla shabd?", "Aage kya tha?", "Aakhri shabd?", "Ab poori line yaad karo."] :
+        ["", "What came first?", "What came next?", "What was the last word?", "Recall the whole line."];
+      const slots = Array(prefixSize + words.length).fill("@").join(" ");
+      return (scene ? cues[scene] + "\n" : "") + slots + (endingText() ? "$" : ".");
     }
-    return intro + (sentenceMode() ? sentenceStory() : mixed() ? mixStory() : composeStory());
+    const lines = [];
+    if (prefixSize) {
+      const slots = Array(prefixSize).fill("@").join(" ");
+      const cues = mixed() ? ["Pehle", "Meri line", "Shuruaat", "Mere shabd", "Yaad rakho"] :
+        ["I start with", "I read", "I write", "I say", "I remember"];
+      const place = words.length ? "" : mixed() ? setting[1] : setting[0];
+      lines.push(place + cues[words.length ? 0 : scene] + " “" + slots + "”");
+    }
+    if (words.length) {
+      lines.push(sentenceMode() ? sentenceStory() : mixed() ? hinglishStory(setting[1]) : englishStory(setting[0]));
+    }
+    if (endingText()) lines.push((mixed() ? "Aakhir mein " : "End with ") + "$");
+    return lines.join("\n");
   }
 
   function updateStrength(parts) {
@@ -1836,136 +2349,34 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     $("rating").textContent = strong ? "Strong" : solo ? "Personal line" : "Easier to guess";
     $("shortNote").hidden = empty || strong;
     $("shortNote").textContent = solo ? "Your line has no random words. Add words for a stronger password."
+      : threeMode() ? "For practice only. Three-word patterns are easy to guess. Use Balanced or Stronger for an account."
+      : naturalCount() && combinations === 1n ? "This wording adds no random choices. For an account, choose Balanced or Stronger."
+      : naturalCount() ? "This sentence is easier to guess. Choose Balanced or Stronger for a real account."
+      : shortMode() ? "Use this short phrase for practice. Choose Balanced or Stronger for a real account."
+      : prefixLength() && exactTotal($("count").value) ? "Your own words count toward the total. Choose a longer phrase to add more random words."
       : easy() && mixed() ? "Only three words are random. Choose Balanced or Stronger for important accounts."
       : "For important accounts, choose Balanced or Stronger.";
-    $("rollLabel").textContent = solo ? "Add words" : empty ? "Generate password" : "Generate another";
+    $("rollLabel").textContent = solo && !endingText() ? "Edit my line" : empty ? "Generate password" : "Generate another";
     updatePreferences();
     $("modeHint").hidden = false;
     const theme = themeName().toLowerCase();
     const patternName = recentPattern === "easy" ? "linking words" : "a " + theme + " sentence";
     const prefix = personal?.prefix.length || 0;
-    $("modeHint").textContent = solo ? "Your line only. Choose a number to add random words."
-      : !words.length ? "Choose how many random words to include."
-      : mixed() && easy() ? "3 random words plus “mein” and “aur”. Pick 3 for just the words."
-      : sentenceMode() ? words.length + "-word " + theme + " sentence. Choose 3–10 for random words."
-      : mixed() ? words.length + " random words. Use Auto for " + patternName + "."
-      : easy() ? "3 short words, up to 5 letters each."
-      : words.length + " random words. Pick Sentence for a themed password.";
-    if (prefix && !solo) $("modeHint").textContent += " Your lines add " + prefix + (prefix === 1 ? " word." : " words.");
-  }
-
-  function composeStory() {
-    // Each @ represents one word in the original order. $ marks the optional ending.
-    // The story engine reads the selected words and never edits or reselects them.
-    let position = 0;
-    function article(word) {
-      if (/^(one|once|euro|eul|ewe|uni(corn|cycle|form|fy|lateral|on|que|sex|t$|v)|us(er|ual|e)|ut(ensil|ili|op)|ureth|urol)/.test(word)) return "a";
-      return /^(?:[aeiou]|hour|honest|honor|heir)/.test(word) ? "an" : "a";
-    }
-    // In a world of talking objects, a noun can play the hero too.
-    function actor(name) {
-      const word = words[position++];
-      const a = article(word);
-      const hero = "a " + name;
-      switch (roles.get(word)) {
-        case "N": case "H": return a + " @";
-        case "A": return a + " @ " + name;
-        case "M": return hero + " made of @";
-        case "P": return hero + " juggling @";
-        case "U": return hero + " in search of @";
-        case "I": return hero + " who loves to @";
-        case "V": return hero + " trying to @ the moon";
-        case "D": return hero + " humming @";
-        default: return hero + " named “@”";
-      }
-    }
-    function prop(noun, vessel, target, sound) {
-      const word = words[position++];
-      const a = article(word);
-      const item = article(noun) + " " + noun;
-      switch (roles.get(word)) {
-        case "N": case "H": return a + " @";
-        case "A": return a + " @ " + noun;
-        case "P": case "M": return article(vessel) + " " + vessel + " of @";
-        case "U": return position % 2 ? item + " powered by @" : article(vessel) + " " + vessel + " of @";
-        case "I": return item + " that can @";
-        case "V": return item + " built to @ " + target;
-        case "D": return item + " that " + sound + " @";
-        default: return item + " marked “@”";
-      }
-    }
-    // Let a verb or adverb trigger the turning point instead of naming an object.
-    function action(verb, noun, target, move) {
-      switch (roles.get(words[position])) {
-        case "V": position++; return "I @ " + target;
-        case "I": position++; return "I start to @";
-        case "D": position++; return "I " + move + " @";
-        case "X": case "U": position++; return "I whisper “@”";
-        default: return "I " + verb + " " + prop(noun, "handful", "the stars", "whistles");
-      }
-    }
-    const n = words.length;
-    // Optional beats keep the ending in place for seven to ten words.
-    function detour(first, second) {
-      const extra = words.length - 6;
-      if (extra <= 0) return "";
-      let beat = " I duck under " + prop(first, "waterfall", "the sky", "sways");
-      if (extra >= 2) beat += " and leap over " + prop(second, "pile", "my shoes", "rattles");
-      if (extra >= 3) beat += ". I grab " + prop("rope", "sack", "the wind", "wiggles");
-      if (extra >= 4) beat += " and swing past " + prop("clock", "mountain", "time", "ticks");
-      return beat + ".";
-    }
-    const ending = text => endingText() ? " " + text : "";
-    const setting = storySettings[$("theme").value];
-    if (setting) {
-      const [place, hero, object, souvenir] = setting;
-      const actions = ["reveals", "borrows", "trips over", "chases", "waves at"];
-      const beats = ["With a flash", "At midnight", "In a puff of smoke", "After three loud knocks", "As I blink"];
-      let story = place + ", " + actor(hero) + " " + actions[scene] + " " + prop(object, "box", "the sky", "spins") + ".";
-      if (n >= 4) story += " I follow " + prop(souvenir, "bag", "the sun", "glows")
-        + (n >= 5 ? " past " + prop("giant clock", "pile", "the moon", "ticks") : "") + ".";
-      story += detour(object, souvenir);
-      if (n >= 6) story += " I " + action("catch", object, "the clouds", "dance") + ".";
-      return story + " " + beats[scene] + ", everything turns into " + prop(souvenir, "cloud", "the stars", "floats") + "!"
-        + ending("The ticket shows the code $.");
-    }
-    switch (scene) {
-      case 0:
-        return `I catch ${actor("fox")} stealing ${prop("crown", "jar", "the sun", "sings")} from my attic.`
-          + (n >= 5 ? ` I chase the thief past ${prop("statue", "fountain", "the rain", "dances")} and into ${prop("castle", "cloud", "the clouds", "floats")}.`
-            : n === 4 ? ` I chase the thief past ${prop("statue", "fountain", "the rain", "dances")}.` : "")
-          + detour("chandelier", "moat")
-          + ` ${n >= 6 ? action("toss", "coin", "the loot", "clap") : "I snap my fingers"} and the thief turns into ${prop("teapot", "puddle", "the floor", "hums")}!`
-          + ending("I find the loot in locker $.");
-      case 1:
-        return `At midnight, ${actor("conductor")} takes ${prop("pearl", "tin", "my ticket", "glows")} as my train fare.`
-          + (n >= 5 ? ` The train hurtles through ${prop("tunnel", "cloud", "the mountains", "howls")} and shrinks to the size of ${prop("button", "cup", "a flea", "buzzes")}.`
-            : n === 4 ? ` The train hurtles through ${prop("tunnel", "cloud", "the mountains", "howls")}.` : "")
-          + detour("luggage rack", "suitcase")
-          + ` ${n >= 6 ? action("shake", "bell", "the brakes", "whistle") : "The whistle blows"} and the whole train pops out of ${prop("pocket", "box", "my socks", "sneezes")}!`
-          + ending("We land on platform $.");
-      case 2:
-        return `At the circus, ${actor("magician")} hands me ${prop("wand", "bottle", "the audience", "sparkles")}.`
-          + (n >= 5 ? ` I tap ${prop("drum", "barrel", "the stage", "rumbles")} and a trapdoor opens under ${prop("trapeze", "heap", "the tent", "swings")}.`
-            : n === 4 ? ` I tap ${prop("drum", "barrel", "the stage", "rumbles")}.` : "")
-          + detour("tightrope", "cannon")
-          + ` ${n >= 6 ? action("wave", "scarf", "the spotlight", "bow") : n === 5 ? "I bow" : "A trapdoor opens"} and out of the hole springs ${prop("clown", "bucket", "the crowd", "giggles")}, wearing my face!`
-          + ending("My double bows to row $.");
-      case 3:
-        return `On a pirate ship, ${actor("parrot")} trades me ${prop("map", "pouch", "the compass", "rustles")} for my last gold coin.`
-          + (n >= 5 ? ` We sail past ${prop("lighthouse", "wave", "the sea", "blinks")} and dig up ${prop("chest", "crate", "the tide", "rattles")}.`
-            : n === 4 ? ` We sail past ${prop("lighthouse", "wave", "the sea", "blinks")}.` : "")
-          + detour("palm tree", "sandcastle")
-          + ` ${n >= 6 ? action("lift", "lid", "the treasure", "knock") : "A treasure chest bursts open"} and my coin rolls out, chased by ${prop("crab", "barrel", "our ship", "marches")}!`
-          + ending("We race to deck $.");
-      case 4:
-        return `For breakfast, ${actor("chef")} flips ${prop("pancake", "bowl", "the kitchen", "sizzles")} into the air.`
-          + (n >= 5 ? ` It bounces off ${prop("ceiling fan", "tower", "the stove", "spins")} and lands in ${prop("kettle", "pot", "the soup", "bubbles")}.`
-            : n === 4 ? ` It bounces off ${prop("ceiling fan", "tower", "the stove", "spins")}.` : "")
-          + detour("spatula", "toaster")
-          + ` ${n >= 6 ? action("drop", "spoon", "the pan", "stir") : "The timer rings"} and a baby dragon hatches from ${prop("egg", "cup", "my breakfast", "chirps")}!`
-          + ending("I wake up at table $.");
-    }
+    const fixedSize = exactTotal($("count").value);
+    const source = prefix + (prefix === 1 ? " word" : " words") + " from your line";
+    $("modeHint").textContent = solo ? "Your line fills the password. Edit it or choose a longer option to add random words."
+      : !words.length ? "Choose how many words to include."
+      : naturalCount() && prefix ? parts.length + " words total, including " + source + "."
+      : naturalCount() ? parts.length + " words total. Change Theme for a new sentence."
+      : fixedSize && prefix ? parts.length + " words total. " + source + " and " + words.length + (words.length === 1 ? " random word." : " random words.")
+      : threeMode() ? "3 words total. Try another theme for a new phrase."
+      : mixed() && easy() ? "5 words including “mein” and “aur”. Choose 3 for a shorter phrase."
+      : shortMode() ? words.length + " words, including 3 random details. Choose 3 for exactly three words."
+      : sentenceMode() && $("theme").value === "day" ? "Pick a number under Total words for a sentence of that length."
+      : sentenceMode() ? words.length + "-word " + theme + " sentence. Choose a number for an exact total."
+      : mixed() ? words.length + " words total. Use Auto for " + patternName + "."
+      : words.length + " independent words. Change the story to practice.";
+    if (prefix && !solo && !fixedSize) $("modeHint").textContent += " Plus " + source + ".";
   }
 
   function renderStory(parts) {
@@ -2029,7 +2440,7 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     const modes = {
       initials: "Use the first letter or number of each word, preserving its case. Then add fresh random words.",
       chosen: "Pick two words to put first, in the order you wrote them. Tap a selected word to replace it.",
-      full: "Keep every word in order. Spaces and punctuation become your chosen separator. Add fresh random words for extra strength.",
+      full: "Keep your line in order. A numeric total includes your words. Choose My line only to keep just your text.",
       clueOnly: "Show your lines as a clue beside the story. Only random words and your chosen formatting go into the password."
     };
     let mode = "initials", tokens = [], selected = [];
@@ -2057,6 +2468,10 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
       if (mode === "chosen" && selected.length !== 2) return {error: "Choose two words from your lines."};
       const prefix = mode === "initials" ? [tokens.map(w => Array.from(w)[0]).join("")]
         : mode === "chosen" ? selected.map(i => tokens[i]) : mode === "full" ? tokens.slice() : [];
+      const total = mode === "full" ? $("extra").value : $("count").value;
+      if (exactTotal(total) && prefix.length > Number(total)) {
+        return {error:"Your line has " + prefix.length + " words. Choose a higher total, My line only, or Initials."};
+      }
       return {mode, text, prefix, selected: selected.slice()};
     }
 
@@ -2066,21 +2481,28 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
       $("preview").classList.toggle("error", Boolean(data.error && $("lines").value.trim()));
       const full = mode === "full";
       const fallback = !full && $("count").value === "0";
-      const selectedCount = full ? $("extra").value : $("count").value;
-      const count = fallback ? presets().standard : countValue(selectedCount);
+      const selectedCount = fallback ? (mixed() ? "auto" : String(presets().standard))
+        : full ? $("extra").value : $("count").value;
+      const exact = exactTotal(selectedCount);
+      const slots = data.prefix?.length || 0;
+      const count = countValue(selectedCount) - (exact ? slots : 0);
       const sep = full ? $("lineSep").value : $("sep").value;
       const start = data.prefix?.length ? formatParts(data.prefix, false).join(sep) : "";
       const pattern = mixed() && fallback ? "standard" : selectedCount === "auto" ? activePattern() : "";
-      const picks = pattern === "easy" ? "3 random words linked by mein and aur"
-        : pattern ? (mixed() ? "Hinglish " : "English ") + ($("theme").value === "any" ? "travel" : themeName().toLowerCase()) + " sentence"
-        : count + " random words";
+      const picks = naturalCount(selectedCount) ? (slots ? count + (count === 1 ? " word" : " words") : "a " + count + "-word sentence")
+        : selectedCount === "3" && !slots ? "a 3-word phrase"
+        : selectedCount === "short" ? "a short " + (mixed() ? "Hinglish" : "English") + " phrase"
+        : pattern === "easy" ? "3 random words linked by mein and aur"
+        : pattern ? (mixed() ? "Hinglish " : "English ") + ($("theme").value === "any" ? "day out" : themeName().toLowerCase()) + " sentence"
+        : count + (count === 1 ? " random word" : " random words");
       const describe = (n, label) => n ? n + " " + label + (n === 1 ? "" : "s") : "";
       const choices = [start, count ? picks : "", describe(digitCount(), "digit"),
         describe(symbolCount(), "symbol")].filter(Boolean);
       $("previewTitle").hidden = !!data.error;
-      $("preview").textContent = data.error || choices.join(" + ");
-      $("ownWarning").hidden = !full || count !== 0;
-      $("applyLines").textContent = full && count === 0 ? "Use my line" : "Generate password";
+      const summary = exact && slots ? " (" + selectedCount + " words total)" : "";
+      $("preview").textContent = data.error || choices.join(" + ") + summary;
+      $("ownWarning").hidden = !!data.error || !full || count !== 0;
+      $("applyLines").textContent = !data.error && full && count === 0 ? "Use my line" : "Generate password";
       for (const [index, btn] of Array.from($("wordChoices").children).entries()) {
         btn.setAttribute("aria-pressed", String(selected.includes(index)));
       }
@@ -2198,12 +2620,15 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     $("boardTitle").textContent = hiddenOnLeave ? "Password hidden" : practicing ? "Practice recall" : "Your password";
     $("practiceHelp").textContent = hiddenOnLeave
       ? "Wordroll hid your password and story when you left this tab. Choose Show all to see them again."
-      : "Try to recall the words in order. Reveal one at a time, or use the story for clues.";
+      : "Try to recall the words in order. Reveal one at a time or choose Show clues.";
     $("show").className = hiddenOnLeave ? "primary" : "secondary";
     $("next").className = hiddenOnLeave ? "secondary" : "primary";
     $("lineLabel").textContent = personal && !practicing ? "Edit my lines" : "Use my own lines";
     $("lineDescription").textContent = personal && !practicing
       ? descriptions[personal.mode] : "Add your words or a clue.";
+    if (personal?.prefix.length && !practicing && exactTotal($("count").value)) {
+      $("lineDescription").textContent = personal.prefix.length + " of " + $("count").value + " words from your line.";
+    }
     $("removeLines").hidden = !personal || practicing;
     $("editLines").classList.toggle("active", !!personal && !practicing);
     $("roll").hidden = $("practice").hidden = practicing;
@@ -2273,29 +2698,33 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     $("announce").replaceChildren(document.createTextNode(message));
   }
   function generate() {
-    if (!valid || !mixValid || !sentenceValid) {
+    if (!valid || !mixValid || !sentenceValid || !shortValid || !dayValid || !threeValid || !rowsValid) {
       clearPhrase("The embedded word list is incomplete. Use an intact copy of this file.");
       return;
     }
     try {
-      const count = countValue();
-      const solo = count === 0 && personal?.mode === "full";
-      if (!solo && (!Number.isInteger(count) || count < 3 || count > 10)) throw new Error();
-      if (sentenceMode() && !solo) {
-        const generated = buildSentence($("preset").value === "strong");
+      const total = countValue();
+      const exact = exactTotal($("count").value);
+      const count = exact ? total - prefixLength() : total;
+      if (!Number.isInteger(count) || count < 0 || count > 10 ||
+          (!count && personal?.mode !== "full")) throw new Error();
+      if (sentenceMode() && !threeMode()) {
+        const generated = naturalCount() ? countedPhrase(total)
+          : shortMode() ? shortPhrase() : buildSentence($("preset").value === "strong");
         words = generated.tokens;
         connectors = generated.links;
         combinations = generated.count;
       } else {
         connectors = new Set();
-        const pools = poolsFor(count);
+        const pools = threeMode() ? threePools() : poolsFor(count);
         if (pools.length !== count) throw new Error();
         combinations = pools.reduce((size, pool) => size * BigInt(pool.length), 1n);
         const picks = pools.map(pool => pool[randomIndex(pool.length)]);
-        words = mixed() && easy() && !solo ? [picks[0], "mein", picks[1], "aur", picks[2]] : picks;
+        words = mixed() && easy() && !exact && count ? [picks[0], "mein", picks[1], "aur", picks[2]] : picks;
       }
+      if (exact && prefixLength() + words.length !== total) throw new Error();
       drawEnding();
-      scene = randomIndex(sceneCount);
+      scene = sentenceMode() || (mixed() && count === 3) ? 0 : randomIndex(sceneCount);
       clues = false;
     } catch {
       clearPhrase(randomnessError);
@@ -2308,7 +2737,7 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     if (!formatted().length || revealed !== null) return;
     scene = (scene + 1) % sceneCount;
     renderStory(formatted());
-    announce("New story. Your password is unchanged.");
+    announce(sentenceMode() ? "New cue. Your password is unchanged." : "New story. Your password is unchanged.");
   });
   $("clues").addEventListener("click", () => {
     if (revealed === null) return;
@@ -2321,12 +2750,17 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
   function setLevel(key) {
     $("preset").value = key;
     const customCount = countValue() || presets().standard;
-    const keepSentence = !mixed() && sentenceMode();
-    if (keepSentence) englishPattern = key;
-    syncCount(keepSentence ? "auto" : key === "custom" ? customCount : presets()[key], false);
+    syncCount(key === "custom" ? customCount : presets()[key], false);
     generate();
   }
   $("preset").addEventListener("change", () => setLevel($("preset").value));
+  $("independent").addEventListener("change", () => {
+    // Keep the selected length when switching back to an exact sentence.
+    if (!$("independent").checked) $("preset").value = "custom";
+    syncCount($("count").value, false);
+    generate();
+    if (formatted().length) announce("New password generated.");
+  });
   $("theme").addEventListener("change", () => {
     if (sentenceMode()) {
       generate();
@@ -2337,9 +2771,9 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
     }
   });
   $("roll").addEventListener("click", () => {
-    if ($("count").value === "0") {
-      $("preset").value = "standard";
-      syncCount(presets().standard, false);
+    if (personal?.mode === "full" && !words.length && !endingText()) {
+      $("editLines").click();
+      return;
     }
     generate();
     if (words.length) announce("New password and story generated.");
@@ -2418,7 +2852,7 @@ Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delig
   $("privacy").addEventListener("click", () => openHelp(true));
   $("closeHelp").addEventListener("click", () => $("help").close());
   installEditor();
-  syncCount($("count").value, false);
+  syncCount("auto", false);
   updateSymbolField();
   generate();
 })();
