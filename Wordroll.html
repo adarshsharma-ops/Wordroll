@@ -1,0 +1,2176 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-WjSkOMJFuRbQ2R4oQ4+xSU4aGtK/BXLWW/m3yaEfjjo='; style-src 'sha256-gyOBZpl19K0cLID1CnYX2cCk5hCZje3NMKlbmnUqiLY='; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Wordroll · Offline passphrase generator</title>
+<style>
+* {box-sizing:border-box}
+[hidden] {display:none!important}
+:root {
+  --pine:#133b31; --ink:#16392e; --quiet:#52675e; --accent:#256448;
+  --line:#dae2d6; --paper:#f6f7f0; --pale:#eff5e9; --lime:#dbf68a; --white:#fff;
+  --radius:22px; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --serif:Georgia,"Times New Roman",serif; --mono:"SFMono-Regular",Menlo,Consolas,monospace;
+  font-family:var(--sans); color:var(--ink); background:var(--paper); -webkit-text-size-adjust:100%;
+}
+body,h1,h2,p {margin:0}
+body {font-size:16px;line-height:1.45}
+button,select,input,textarea {font:inherit;color:inherit;min-width:0}
+button,select,summary,input[type=checkbox] {cursor:pointer;touch-action:manipulation}
+button,select,textarea {border:1px solid transparent;border-radius:11px;background:transparent}
+button,summary {font-size:14px;font-weight:600;min-height:44px;line-height:1.25}
+button {display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 14px;transition:background-color .14s ease,border-color .14s ease}
+button:disabled {cursor:default;opacity:.55}
+button:active:enabled {transform:translateY(1px)}
+:focus-visible {outline:3px solid #49845a;outline-offset:3px}
+.board :focus-visible {outline-color:var(--lime)}
+::selection {background:#cee9f7;color:#112a32}
+svg {stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none;width:19px;height:19px;flex:none}
+main {width:min(1060px,92%);margin:auto;padding-bottom:24px}
+header,.brand,.topActions,.offline,.row,.stats,#strength,h2,footer,#hint,.dialogHeader,.dialogActions {display:flex;align-items:center}
+header,.row,footer,.dialogHeader {justify-content:space-between}
+header {min-height:84px;border-bottom:1px solid var(--line)}
+.brand {font-size:25px;font-weight:750;letter-spacing:-.8px;gap:11px}
+.brand svg {width:36px;height:36px;transform:rotate(-11deg)}
+.topActions {gap:22px}
+.offline,#hint {gap:7px;color:var(--quiet);font-size:14px}
+.offline svg,#hint svg,#clear svg {width:16px;height:16px}
+#how {gap:7px;padding:0 0 0 21px;border:none;border-radius:0;position:relative}
+#how::before {content:"";width:1px;height:18px;background:#cdd9ca;position:absolute;left:0}
+.hero {padding:36px 0 31px;display:flex;align-items:center;gap:10px;justify-content:space-between;position:relative}
+h1 {display:flex;flex-wrap:wrap;align-items:baseline;column-gap:.27em;font-size:clamp(31px,3.96vw,47px);letter-spacing:-.039em;line-height:1.14;font-weight:670}
+h1 em {font-family:var(--serif);font-size:1.07em;font-weight:400;color:var(--accent);letter-spacing:-.04em}
+.hero p {font-size:17px;color:var(--quiet);margin-top:9px;letter-spacing:-.15px}
+.flight {width:18%;height:auto;margin-right:.6%;position:absolute;right:0}
+.workspace {display:grid;grid-template-columns:30.5% minmax(0,1fr);align-items:start;gap:22px}
+.generator {display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.panel,.board {border-radius:var(--radius);min-width:0}
+.panel {border:1px solid var(--line);background:var(--white);box-shadow:0 3px 12px #324f2106,0 1px 2px #30432704}
+.options {padding:23px 22px 11px}
+h2 {font-size:20px;gap:10px;font-weight:650;letter-spacing:-.65px;line-height:1.3}
+h2 svg {width:22px;height:22px}
+.pickLabel,.field,#lineEditor>label {display:block;font-size:14px;font-weight:600;line-height:1.45}
+.pickers {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 11px;margin:17px 0 0;align-items:end}
+.pickers>div:first-child {grid-column:1/-1}
+.pickers select {padding-inline:10px 25px;background-position:calc(100% - 16px) center,calc(100% - 10px) center}
+#themeField {grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px}
+#theme {width:61%;margin:0}
+.language,.modePicker {display:grid;background:#eff2eb;gap:4px;padding:4px;border-radius:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+.language button,.modePicker button,#wordChoices button {transition:none}
+.language button,.modePicker button {border-radius:9px;padding:0 6px;color:var(--quiet)}
+.language button[aria-pressed=true],.modePicker button[aria-pressed=true],#wordChoices button[aria-pressed=true] {color:white;background:var(--pine)}
+select,textarea {background-color:white;border:1px solid #c9d4c8;display:block;width:100%;font-size:15px;font-weight:500}
+select {min-height:47px;padding:0 33px 0 13px;appearance:none;margin-top:8px;
+  background-image:linear-gradient(45deg,transparent 43%,var(--pine) 44% 60%,transparent 61%),linear-gradient(135deg,transparent 43%,var(--pine) 44% 60%,transparent 61%);
+  background-size:7px 7px;background-position:calc(100% - 20px) center,calc(100% - 14px) center;background-repeat:no-repeat}
+#modeHint,#lineDescription,#privacyTip,#modeHelp,#help>p,#help details p {color:var(--quiet)}
+#modeHint {font-size:14px;margin-top:8px;line-height:1.45;text-wrap:pretty}
+
+.lineTools {margin-top:16px}
+#editLines {display:flex;width:100%;text-align:left;gap:12px;padding:15px 13px;min-height:72px;border:1px solid #d5e6c7;background:var(--pale);border-radius:14px}
+.lineArrow,.lineIcon {display:flex;align-items:center;justify-content:center;flex:none}
+.lineIcon svg {width:21px;height:21px}
+.lineArrow svg {width:17px;height:17px}
+.lineCopy {display:block;flex:1}
+#lineLabel {letter-spacing:-.2px;font-size:15px}
+#lineDescription {display:block;font-size:13px;font-weight:400;line-height:1.4;margin-top:4px}
+#removeLines {font-size:13px;min-height:44px;width:100%;color:#803d2c}
+details {border-top:1px solid var(--line)}
+summary {list-style:none;display:flex;align-items:center;justify-content:space-between;gap:6px}
+summary::-webkit-details-marker {display:none}
+summary svg {width:17px;height:17px}
+details[open] summary svg {transform:rotate(180deg)}
+#advanced {margin-top:16px;padding-top:6px}
+#advanced[open] {padding-bottom:7px}
+.settings {display:grid;gap:7px;margin-top:5px}
+#separatorField {display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:450}
+#sep {width:62%;margin:0;min-height:44px;padding-left:9px;font-size:14px}
+.checks label {display:flex;align-items:center;min-height:37px;cursor:pointer;font-size:14px;gap:10px}
+input[type=checkbox] {accent-color:var(--pine);width:19px;height:19px;margin:0}
+#space {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;margin-top:20px;border-top:1px solid #456459;padding-top:15px;font-size:13px;color:#c2d6cb}
+#space>div:last-child {text-align:right}
+#space strong {display:block;font-size:14px;line-height:1.45;font-weight:550;font-variant-numeric:tabular-nums;color:#eff7ef;overflow-wrap:anywhere;text-wrap:balance;margin-top:2px}
+.workspace:has(#advanced[open]) .board:has(#space:not([hidden])) {padding-bottom:19px}
+.workspace:has(#advanced:not([open])) #space, #advanced:not([open]) .settings {display:none}
+.workspace:has(#advanced:not([open])) .board {padding-bottom:26px}
+.board {background:#133b31;color:#fff;position:relative;isolation:isolate;padding:20px 30px 29px;overflow:hidden}
+.arcs {position:absolute;right:-1px;top:-1px;width:38%;height:auto;stroke-width:1;stroke:#97ce91;opacity:.15;z-index:-1;pointer-events:none}
+.board h2 {font-size:18px;letter-spacing:-.35px}
+.board h2 svg {color:var(--lime);width:20px;height:20px}
+#clear,#newStory,#privacy {background:none;padding:0 3px;gap:6px;font-weight:550;border:0}
+#clear {font-size:13px;color:#d0e1d8}
+#phrase {font:500 clamp(21px,2.3vw,26px)/1.47 var(--mono);letter-spacing:-.025em;overflow-wrap:anywhere;margin:14px 0 15px;color:#fff;text-wrap:balance;user-select:all;cursor:text}
+#phrase:not(.compact) {min-height:2.94em;align-content:center;margin-block:8px 11px}
+#phrase.compact {font-size:clamp(22px,2.5vw,29px)}
+#phrase.sentence,#phrase.long {font-size:clamp(18px,1.95vw,22px);line-height:1.55;text-wrap:pretty}
+#phrase.empty {color:#e2ece4;font:500 23px/1.5 var(--sans);letter-spacing:-.02em}
+.join {color:#c0d2bd;font-weight:400}
+.personal {color:#e0f7a7}
+.blank {font:550 .68em/2 var(--sans);display:inline-block;text-align:center;min-width:2.45em;border-radius:7px;color:#cce0d3;background:#275245;border:1px dashed #71917e;letter-spacing:0;vertical-align:middle}
+.fixedHint {color:#cee1cb}
+.stats {flex-wrap:wrap;gap:6px 13px;font-size:14px;color:#c5d8ce;min-height:22px}
+#strength {font-weight:600;color:var(--lime);gap:7px}
+#strength::after {content:"";height:4px;width:4px;border-radius:50%;background:#8da99d;margin-left:6px}
+.meter {display:flex;gap:2px;align-items:flex-end}
+.meter i {border-radius:2px;width:4px;background:currentColor;height:7px}
+.meter i:nth-child(2) {height:10px}
+.meter i:nth-child(3) {height:13px}
+.meter i:nth-child(4) {height:16px}
+#strength.caution,#shortNote,#message {color:#ffe3a5}
+.caution .meter i:nth-child(n+2) {opacity:.29}
+#shortNote,#message {font-size:14px;line-height:1.5;margin-top:10px}
+.controls {display:flex;gap:13px;margin-top:24px}
+.controls button,#practice,#clues,.dialogActions button {font-size:15px;min-height:48px;letter-spacing:-.15px}
+.controls button {flex:1;padding:0 6px;transition:none}
+#copy:not(.copied) .checkmark,#copy.copied svg:first-child {display:none}
+#copy.copied .checkmark {stroke-width:2.4}
+.primary {background:var(--lime);color:var(--pine)}
+.secondary {border-color:#78988a;background:#ffffff06;color:white}
+#story {padding:17px 30px 26px}
+.book {height:27px;width:27px;stroke-width:1.7}
+#newStory {color:var(--accent);font-size:14px}
+#newStory svg {width:17px;height:17px}
+#storyText,#practiceHelp {margin:12px 0 20px;font:400 21px/1.62 var(--serif);color:#243a30;overflow-wrap:anywhere;text-wrap:pretty}
+#storyText.sentence {font-size:20px}
+#cueText {white-space:pre-line;overflow-wrap:anywhere;padding:11px 15px;margin:10px 0 0;background:#f4f7f0;border-left:3px solid #91aa78}
+mark {color:#133b31;font-weight:600;background:linear-gradient(transparent 24%,#e2f6ac 24% 95%,transparent 95%);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+mark.linkWord {background:transparent;font-weight:inherit}
+.gap {font:600 .72em/1.75 var(--sans);background:var(--pale);border-bottom:1px dashed #577565;color:var(--accent);display:inline-block;text-align:center;min-width:2em;padding:0 .3em}
+#practice,#clues {font-size:14px;border:1px solid #bdcec0;min-height:44px;padding:0 16px}
+#practice svg {width:18px;height:18px}
+footer {margin:24px 0 0;border-top:1px solid var(--line);padding-top:11px;gap:16px}
+#hint,#privacy {font-size:13px}
+#privacy {flex:none}
+dialog {width:min(530px,94%);max-width:95vw;max-height:91dvh;overscroll-behavior:contain;padding:24px 28px 28px;border:none;border-radius:var(--radius);box-shadow:0 20px 100px #081b1430;color:var(--pine)}
+dialog::backdrop {background:#0b291f80;backdrop-filter:blur(4px)}
+body:has(dialog[open]) {overflow:hidden}
+.dialogHeader {margin-bottom:15px}
+.dialogHeader h2 {font-size:22px}
+.dialogHeader button {width:44px;height:44px;padding:0;background:var(--paper);border-radius:50%}
+textarea {margin:7px 0;padding:12px;font-size:16px;min-height:88px;resize:vertical}
+#privacyTip,#modeHelp,#ownWarning {font-size:14px;line-height:1.45}
+.modePicker {grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0 10px}
+.fullConfig {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:14px 0 0}
+.fullConfig label {display:block}
+#ownWarning,#preview.error {color:#804115}
+#ownWarning {margin-top:12px}
+#previewTitle {font-size:13px;color:var(--quiet);font-weight:500;margin-bottom:3px}
+#wordChoices {display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+#wordChoices button {overflow-wrap:anywhere;max-width:100%;border-color:var(--line);padding:0 10px;min-height:44px}
+#previewBox {padding:13px 15px;background:var(--paper);border-radius:12px;margin:16px 0 19px;font-size:15px;font-weight:550;overflow-wrap:anywhere}
+.dialogActions {gap:12px}
+#discard {border-color:#bfccc0;flex:1}
+#applyLines {background:var(--pine);color:white;flex:2}
+#help>p,#help details p,#help small {font-size:15px;line-height:1.53;margin:8px 0 18px;display:block;overflow-wrap:anywhere}
+#help summary {min-height:52px;font-size:15px}
+#help summary::after {content:"+";font-size:21px;font-weight:400}
+#help [open] summary::after {content:"−"}
+@media(hover:hover){
+  .primary:enabled:hover {background:#edffad}
+  .secondary:hover {background:#ffffff19;border-color:#d6e6db}
+  #editLines:hover,#clues:hover,#practice:hover,#discard:hover,.language button[aria-pressed=false]:hover,.modePicker button[aria-pressed=false]:hover,#wordChoices button[aria-pressed=false]:hover,.dialogHeader button:hover {background:#e5f1da;border-color:#adca99}
+  #newStory:hover,#privacy:hover,#how:hover,#removeLines:hover,#clear:enabled:hover,summary:hover {text-decoration:underline;text-underline-offset:4px}
+  #applyLines:enabled:hover {background:#23604c}
+  select:hover,textarea:hover {border-color:#668370}
+}
+@media(prefers-reduced-motion:reduce){button {transition:none}}
+@media print {body,dialog {display:none!important}}
+.sr {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@media(min-width:791px){
+  .hero>div {max-width:81%}
+  #phrase.sentence {min-height:3.1em}
+}
+@media(min-width:791px) and (max-height:850px){
+  header {min-height:68px}
+  .hero {padding-block:23px 24px}
+  .hero p {margin-top:6px}
+  .flight {width:16%}
+  .board {padding-block:13px 22px}
+  .controls {margin-top:17px}
+  .generator {gap:16px}
+  #story {padding-block:12px 20px}
+  #storyText,#practiceHelp {margin:7px 0 17px;font-size:20px;line-height:1.55}
+  footer {margin-top:20px}
+}
+@media(max-width:1000px){
+  main {width:94%}
+  .options {padding:22px 18px 10px}
+  .pickers select {padding-inline:8px 22px;background-position:calc(100% - 14px) center,calc(100% - 8px) center}
+  .workspace {grid-template-columns:minmax(253px,31%) minmax(0,1fr);gap:16px}
+  .board,#story {padding-inline:23px}
+  .flight {width:17%}
+  #editLines {padding:12px 10px;gap:10px}
+  .controls button {font-size:14px}
+  .controls {gap:9px}
+  .controls button svg {width:17px;height:17px}
+  .lineArrow {display:none}
+}
+@media(max-width:790px){
+  :root {--radius:18px}
+  main {width:calc(100% - 32px);max-width:630px}
+  header {min-height:66px}
+  .brand {font-size:23px;gap:8px}
+  .brand svg {width:32px;height:32px}
+  .topActions {gap:15px}
+  #how {padding-left:15px}
+  .hero {padding:24px 0}
+  h1 {font-size:clamp(26px,5.1vw,34px)}
+  .hero p {font-size:15px}
+  .flight {display:none}
+  .workspace,.generator {grid-template-columns:minmax(0,1fr);gap:14px}
+  .options {padding:16px 18px 4px}
+  #personalTitle {display:none}
+  .pickers {margin:0;grid-template-columns:1.35fr 1fr;gap:12px}
+  .pickers>div:first-child,#themeField {grid-column:auto}
+  #themeField {display:block}
+  #theme {width:100%;margin-top:5px}
+  .pickers:has(#themeField[hidden]) #countField {grid-column:1/-1;display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:12px}
+  .pickers:has(#themeField[hidden]) #count {height:46px;min-height:44px;margin:0}
+  .language,.pickers select {margin-top:5px}
+  .pickers select {height:50px}
+  .lineTools {margin-top:12px;display:flex;gap:6px;align-items:center}
+  .lineArrow {display:flex}
+  .lineIcon svg {width:18px;height:18px}
+  #lineDescription {display:none}
+  #lineLabel {font-size:14px}
+  #editLines {min-height:47px;padding:10px 14px;gap:9px}
+  #editLines.active #lineDescription {display:block}
+  #removeLines {padding:0 6px;width:auto;flex:0 0 86px}
+  #advanced {margin-top:8px;padding:0;border:none}
+  #advanced summary {min-height:44px}
+  #advanced[open] {padding-bottom:11px}
+  .settings {grid-template-columns:minmax(0,1fr);gap:3px;margin-top:0}
+  #separatorField {font-size:14px}
+  #sep {font-size:16px;width:56%}
+  .checks {display:flex;justify-content:space-between;gap:9px}
+  .checks label {min-height:44px;gap:7px;font-size:13px}
+  .checks input {flex:none}
+  #space {font-size:12px;margin-top:15px;padding-top:12px}
+  #space strong {font-size:13px}
+  .workspace:has(#advanced:not([open])) .board {padding-bottom:18px}
+  .workspace:has(#advanced[open]) .board:has(#space:not([hidden])) {padding-bottom:16px}
+  .settings:has(#capsField[hidden]) {grid-template-columns:1fr 1fr;gap:14px;align-items:end}
+  .settings:has(#capsField[hidden]) #separatorField {display:block;font-size:13px}
+  .settings:has(#capsField[hidden]) #sep {width:100%;margin-top:4px;font-size:14px;padding-right:22px;background-position:calc(100% - 14px) center,calc(100% - 8px) center}
+  .settings:has(#capsField[hidden]) .checks {justify-content:center}
+  #modeHint {font-size:13px}
+  .board {padding:13px 21px 21px}
+  #phrase {font-size:23px;line-height:1.45;margin:9px 0 13px}
+  .controls {margin-top:18px}
+  #story {padding:12px 21px 21px}
+  #storyText,#practiceHelp {margin:8px 0 17px;font-size:20px}
+  footer {margin-top:18px;display:block;padding:15px 4px 0}
+  #hint {align-items:flex-start}
+  #hint svg {margin-top:1px}
+  #privacy {margin-left:19px}
+  select {font-size:16px}
+}
+@media(max-width:565px){
+  main {width:calc(100% - 28px)}
+  .brand {font-size:21px;letter-spacing:-.85px}
+  .brand svg {width:28px;height:28px}
+  .topActions {gap:11px}
+  .offline,#how {font-size:12px;gap:4px}
+  #how {padding-left:11px}
+  #how svg {display:none}
+  header {min-height:60px}
+  .hero {padding:19px 3px 18px}
+  h1 {font-size:clamp(26px,7.7vw,36px);display:block;line-height:1.08}
+  h1 em {display:block}
+  .hero p {display:none}
+  .flight {display:block;width:25%;right:0;top:calc(50% - 26px);margin:0}
+  .options {padding:14px 15px 3px}
+  .language {padding:3px;gap:1px}
+  .pickers,.pickers:has(#themeField[hidden]) #countField {grid-template-columns:1.34fr 1fr;gap:9px}
+  .pickers select {height:50px;padding-left:10px}
+  .language button {font-size:13px;padding:0 2px}
+  .lineTools {margin-top:11px}
+  #advanced {margin-top:3px}
+  #advanced summary {font-weight:500;color:#425a50;font-size:13px}
+  .board,#story {padding-inline:18px}
+  .board {padding-top:9px;padding-bottom:18px}
+  .board h2,#storyTitle {gap:8px;font-size:17px}
+  #storyTitle svg {width:23px;height:23px}
+  #clear,#newStory {padding:0;font-size:13px}
+  #phrase,#phrase.compact {font-size:21px;margin:8px 0 13px}
+  #phrase.sentence,#phrase.long {font-size:17px}
+  .stats {font-size:13px}
+  .controls {gap:8px;margin-top:16px}
+  .controls button {font-size:13px;gap:6px;padding:0 4px;min-height:46px}
+  #story {padding-top:10px;padding-bottom:18px}
+  #storyText,#practiceHelp,#storyText.sentence {font-size:19px;line-height:1.52}
+  #practice,#clues {width:100%}
+  dialog {padding:16px 17px 18px}
+  .dialogHeader h2 {font-size:20px}
+  .dialogHeader {margin-bottom:10px}
+  .modePicker {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:13px}
+  .dialogActions button {padding:0 5px;font-size:14px}
+  .fullConfig {grid-template-columns:minmax(0,1fr)}
+  .fullConfig label {min-width:0}
+  .fullConfig .pickLabel {display:inline-flex;align-items:center;width:38%;min-height:47px;vertical-align:middle;padding-right:6px}
+  .fullConfig select {display:inline-block;width:62%;vertical-align:middle;margin:0}
+  #help>p,#help details p,#help small {font-size:14px}
+}
+@media(max-width:375px){
+  main {width:calc(100% - 20px)}
+  .offline svg,#newStory svg,.controls button svg {display:none}
+  .pickers,.pickers:has(#themeField[hidden]) #countField {grid-template-columns:1.18fr 1fr}
+  .language button {font-size:12px}
+  .options,.board,#story {padding-inline:12px}
+  .pickers select {padding-left:7px;padding-right:22px;background-position:calc(100% - 14px) center,calc(100% - 8px) center}
+  #phrase,#phrase.compact {font-size:19px}
+  .stats {gap:7px}
+  .settings {grid-template-columns:1fr}
+  .settings:has(#capsField[hidden]) {grid-template-columns:1.2fr 1fr;gap:9px}
+  .settings:has(#capsField[hidden]) #sep {padding-left:7px}
+  .checks label {font-size:12px}
+  .checks {gap:5px}
+  #strength::after {margin-left:0}
+  .fullConfig #extra {font-size:15px}
+  #editLines.active .lineArrow,#editLines.active .lineIcon {display:none}
+}
+@media(max-width:325px){
+  .flight {display:none}
+  .offline {font-size:11px}
+  .topActions {gap:6px}
+  #how {padding-left:6px}
+  .controls button {font-size:12px}
+  .controls {gap:6px}
+  .fullConfig .pickLabel {display:block;width:100%;min-height:0;margin-bottom:5px}
+  .fullConfig select {width:100%}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg aria-hidden="true" viewBox="0 0 36 36"><rect x="2" y="2" width="32" height="32" rx="9" fill="currentColor" stroke="none"/><g fill="#dbf68a" stroke="none"><circle cx="11" cy="11" r="3"/><circle cx="25" cy="11" r="3"/><circle cx="18" cy="18" r="3"/><circle cx="11" cy="25" r="3"/><circle cx="25" cy="25" r="3"/></g></svg>Wordroll</div>
+  <div class="topActions"><div class="offline"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg>Runs offline</div>
+<button id="how" aria-haspopup="dialog" aria-controls="help"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9.2 9a2.8 2.8 0 1 1 4.7 2c-1.3 1.1-1.9 1.5-1.9 2.7M12 17h.01"/></svg>How it works</button></div>
+</header>
+
+<div class="hero">
+  <div>
+    <h1>Strong passwords. <em>Memorable stories.</em></h1>
+    <p>Get a random password and a short story to help you remember it.</p>
+  </div>
+  <svg class="flight" viewBox="0 0 260 116" aria-hidden="true">
+  <path d="M2 78c40 27 113-5 102-42C95 10 65 33 80 62c20 39 70 17 98-8" stroke="#789580" stroke-width="1.8" stroke-dasharray="4 6"/>
+  <g stroke="#1e5440" stroke-width="2.4">
+    <path fill="#dbf68a" d="M161 35 244 9l-31 68-21-20-11 10-1-19z"/>
+    <path fill="#7fb085" d="m181 67 10-11 53-47-64 39z"/>
+    <path fill="white" d="M181 67l5-17 58-41-53 47z"/>
+    <path d="m186 50 6 7"/>
+  </g>
+  <path d="M137 11q1 9 9 10-8 1-9 10-1-9-9-10 8-1 9-10ZM225 84q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8Z" stroke="#347354" fill="#dbf68a" stroke-width="1.65"/>
+  <circle fill="#347354" stroke="none" cx="118" cy="101" r="2.7"/>
+</svg>
+</div>
+<noscript>Open this file in a browser with JavaScript enabled to generate a password.</noscript>
+<div class="workspace">
+  <section class="options panel" aria-labelledby="personalTitle">
+    <h2 id="personalTitle"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Personalize</h2>
+    <div class="pickers">
+  <div>
+    <span class="pickLabel" id="langLabel">Language</span>
+    <div class="language" role="group" aria-labelledby="langLabel">
+      <button id="english" aria-pressed="true">English</button>
+      <button id="hinglish" aria-pressed="false">Hinglish</button>
+    </div>
+  </div>
+  <div id="complexity">
+    <label class="pickLabel" id="levelLabel" for="preset">Complexity</label>
+    <div class="selectWrap"><select id="preset" autocomplete="off">
+      <option value="easy">Easy</option>
+      <option value="standard" selected>Balanced</option>
+      <option value="strong">Stronger</option>
+      <option value="custom">Custom</option>
+    </select></div>
+  </div>
+  <label class="field" id="countField">Random words<select id="count" aria-describedby="modeHint" autocomplete="off"><option>3</option><option>4</option><option>5</option><option selected>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+  <label class="field" id="themeField" hidden>Theme<select id="theme" autocomplete="off"><option value="trip">Travel</option><option value="meal">Café order</option></select></label>
+</div>
+
+    <p id="modeHint" hidden></p>
+
+    <div class="lineTools" id="lineTools">
+  <button id="editLines" aria-haspopup="dialog" aria-controls="lineEditor" aria-labelledby="lineLabel" aria-describedby="lineDescription">
+    <span class="lineIcon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M15 5l4 4M4 15 16 3a2.8 2.8 0 0 1 4 4L8 19l-5 1zM13 20h8"/></svg></span>
+    <span class="lineCopy">
+      <span id="lineLabel">Use my own lines</span>
+      <span id="lineDescription">Add your words or a clue.</span>
+    </span>
+    <span class="lineArrow"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></span>
+  </button>
+  <button id="removeLines" title="Remove your lines and generate a fresh random phrase" aria-label="Remove my lines and generate a new phrase" hidden>Remove my lines</button>
+</div>
+
+    <details id="advanced" open>
+      <summary aria-controls="space">Advanced settings <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+      <section class="settings" aria-label="Passphrase settings">
+  <label class="field" id="separatorField">Separator<select id="sep" autocomplete="off"><option value=" ">Space</option><option value="-">Hyphen (-)</option><option value=".">Period (.)</option><option value="_">Underscore (_)</option><option value="!">Exclamation (!)</option></select></label>
+  <div class="checks">
+    <label id="capsField"><input id="caps" type="checkbox" autocomplete="off">Capitalize first letter</label>
+    <label><input id="digit" type="checkbox" autocomplete="off">Add a random digit</label>
+  </div>
+</section>
+    </details>
+  </section>
+  <div class="generator">
+    <section class="board" aria-labelledby="passwordTitle">
+      <svg class="arcs" aria-hidden="true" viewBox="0 0 270 175"><path d="M4 -4 C126 2 110 138 277 149"/><path d="M11 -4 C130 9 116 131 277 141"/><path d="M18 -4 C134 16 122 124 277 133"/><path d="M25 -4 C138 23 128 117 277 125"/><path d="M32 -4 C142 30 134 110 277 117"/><path d="M39 -4 C146 37 140 103 277 109"/><path d="M46 -4 C150 44 146 96 277 101"/><path d="M53 -4 C154 51 152 89 277 93"/><path d="M60 -4 C158 58 158 82 277 85"/><path d="M67 -4 C162 65 164 75 277 77"/><path d="M74 -4 C166 72 170 68 277 69"/><path d="M81 -4 C170 79 176 61 277 61"/></svg>
+      <div class="row">
+        <h2 id="passwordTitle"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 14a6.4 6.4 0 1 1 2 2l-2 2H7v2H5v2H2v-3z"/><circle cx="16" cy="8" r="1"/></svg><span id="boardTitle">Your password</span></h2>
+        <button id="clear" title="Clear your password, story and personal lines"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7"/></svg>Clear</button>
+      </div>
+      <div id="phrase" dir="ltr" spellcheck="false" translate="no"></div>
+      <div class="stats" id="stats">
+        <div id="strength"><span class="meter" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="rating"></span></div>
+        <span id="length"></span>
+      </div>
+      <p id="shortNote" role="status" hidden></p>
+      <div class="controls">
+        <button id="copy" class="primary"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></svg><svg viewBox="0 0 24 24" aria-hidden="true" class="checkmark"><path d="m5 12 5 5L20 6"/></svg><span id="copyLabel" role="status" aria-live="polite">Copy password</span></button>
+        <button id="roll" class="secondary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/></svg><span id="rollLabel">Generate another</span></button>
+        <button id="next" class="primary" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>Reveal next</button>
+        <button id="show" class="secondary" hidden>Show all</button>
+      </div>
+      <div role="status" id="message" hidden></div>
+      <div id="space" hidden>
+        <div><span id="strengthLabel">Possible passwords</span><strong id="possibilities"></strong></div>
+        <div><span id="randomUnit">Randomness</span><strong id="bits"></strong></div>
+      </div>
+    </section>
+    <section id="story" class="panel" aria-labelledby="storyTitle" hidden>
+      <div class="row">
+        <h2 id="storyTitle"><svg class="book" aria-hidden="true" viewBox="0 0 32 32"><path fill="#e0f5a6" d="M16 9C12 6 7 6 2 6v18q8-1 14 3 6-4 14-3V6q-7 0-14 3Z"/><path fill="white" d="M16 26q-4-5-11-5V4q7 0 11 5 4-5 11-5v17q-7 0-11 5Z"/><path d="M16 9v17M8 10q2 0 5 2m-5 3q2 0 5 2m6-5q3-2 5-2m-5 7q3-2 5-2"/></svg>Memory story</h2>
+        <button id="newStory" title="Change the story and keep this password" aria-description="Keeps the same password"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h2c6 0 8 14 14 14h2m-4-4 4 4-4 4M3 19h2q2 0 4-3m6-8q2-3 4-3h2m-4-4 4 4-4 4"/></svg>Change story</button>
+      </div>
+      <p id="cueText" dir="auto" spellcheck="false" hidden></p>
+      <p id="storyText" translate="no" spellcheck="false" dir="ltr" hidden></p>
+      <p id="practiceHelp" hidden>Try to recall the words in order. Reveal one at a time, or use the story for clues.</p>
+      <div class="storyActions">
+        <button id="practice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3l18 18M9 5.3c1-.3 2-.4 3-.4 4.5 0 8.1 4.1 10 7.1a21 21 0 0 1-3 3.9M6 7a21 21 0 0 0-4 5c1.9 3 5.5 7.1 10 7.1 1.8 0 3.4-.6 4.8-1.4M10 10a3 3 0 0 0 4 4"/></svg>Practice remembering</button>
+        <button id="clues" aria-controls="storyText" aria-expanded="false" hidden>Show clues</button>
+      </div>
+    </section>
+  </div>
+</div>
+<footer>
+  <p id="hint"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/></svg><span>Wordroll saves no history. Keep your story private too. Your clipboard may sync.</span></p>
+  <button id="privacy">Privacy &amp; word list</button>
+</footer>
+<div class="sr" id="announce" role="status" aria-atomic="true"></div>
+</main>
+<dialog id="lineEditor" aria-labelledby="lineTitle" spellcheck="false">
+  <div class="dialogHeader">
+    <h2 id="lineTitle">Use my own lines</h2>
+    <button id="closeLines" aria-label="Close without applying"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+  </div>
+  <label for="lines">Write one or two lines</label>
+  <textarea id="lines" rows="2" maxlength="240" placeholder="Chalo Shimla chalein&#10;I love the mountains" aria-describedby="privacyTip" autocomplete="off" spellcheck="false" autocorrect="off" autocapitalize="off" dir="auto" autofocus></textarea>
+  <p id="privacyTip">Use a made-up memory. Avoid real passwords and sensitive details.</p>
+  <div class="modePicker" role="group" aria-label="How to use your lines">
+    <button id="initials" aria-pressed="true">Initials</button>
+    <button id="chosen" aria-pressed="false">Two words</button>
+    <button id="full" aria-pressed="false">Full line</button>
+    <button id="clueOnly" aria-pressed="false">Clue only</button>
+  </div>
+  <p id="modeHelp"></p>
+  <div class="fullConfig" id="fullConfig" hidden>
+    <label><span class="pickLabel" id="extraTitle">Extra words</span><select id="extra" autocomplete="off">
+      <option value="0">None</option>
+      <option value="3">3 words</option><option value="4">4 words</option><option value="5">5 words</option><option value="6">6 words</option><option value="7">7 words</option><option value="8">8 words</option><option value="9">9 words</option><option value="10">10 words</option>
+    </select></label>
+    <label><span class="pickLabel">Separator</span><select id="lineSep" autocomplete="off">
+      <option value="_">Underscore</option><option value=" ">Space</option><option value="-">Hyphen (-)</option><option value=".">Period (.)</option><option value="!">Exclamation (!)</option>
+    </select></label>
+  </div>
+  <p id="ownWarning" hidden>A familiar sentence is easy to guess. Add random words for important accounts.</p>
+  <div id="wordChoices" role="group" aria-label="Pick two words" hidden></div>
+  <div id="previewBox"><p id="previewTitle" hidden>Password preview</p><p id="preview" role="status" dir="ltr"></p></div>
+  <div class="dialogActions">
+    <button id="discard">Cancel</button>
+    <button id="applyLines">Generate phrase</button>
+  </div>
+</dialog>
+
+<dialog id="help" aria-labelledby="helpTitle">
+  <div class="dialogHeader"><h2 id="helpTitle">How Wordroll works</h2><button id="closeHelp" aria-label="Close"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+  <p>Choose a language and complexity. Wordroll generates a password instantly. Follow the highlighted words through the story, then hide them to practice.</p>
+  <details id="privacyInfo"><summary>Privacy &amp; clipboard</summary>  <p>Wordroll works offline, without an AI model or a server. It keeps the current phrase and story in memory and hides both when you switch tabs. Clear removes them from the page. It cannot recover previous phrases. Use a different phrase for each account.</p>  <p><strong>Copy password</strong> sends the password to your system clipboard, which may keep history or sync with other devices. Clear does not erase the clipboard. For local use only, type the phrase directly and use a trusted browser without extensions that read page content.</p></details>
+  <details><summary>How to use your own lines</summary>  <p>Select <strong>Use my own lines</strong> to include your full line, initials or two words. Full line keeps spelling and word order, joining the words with your selected separator. Choose how many random words to add, or select None to use your line alone. It accepts Roman Hindi and English without translating. Clue only shows your text alongside the story and leaves it out of the password. Only fresh random choices and the optional digit count toward the strength estimate.</p>  <p><strong>Generate another</strong> keeps your lines and draws fresh random details. If you add random words or a digit, retyping the same lines cannot recover the password. <strong>Remove my lines</strong> generates a fresh password without your lines. <strong>Clear</strong> discards both the password and your lines.</p></details>
+  <details><summary>Stories &amp; practice</summary>  <p>The story uses built-in grammar rules and five scenes. It adapts to the random words, so some sentences sound unusual. Choose <strong>Change story</strong> for a new scene with the same password. If you add a digit, the last highlight is the digit to append to the final word.</p>  <p>Keep the story as private as the phrase. <strong>Practice remembering</strong> hides both. <strong>Show clues</strong> brings back the story with numbered gaps. In Hinglish sentences, include the connecting words too. They stay visible as hints.</p></details>
+  <details><summary>English &amp; Hinglish passwords</summary>  <p>Changing the language, complexity, word count or theme creates a new password. Wordroll picks words with your browser’s cryptographic random number generator. English uses the 7,776-word EFF list. Easy English draws three shorter words, each at most five letters long. Repeats are possible.</p>  <p>Hinglish uses Hindi in Roman letters alongside English. Easy uses three lists of 128 entries each. Balanced turns a date, two names and a trip or food order into a sentence. Stronger adds a time and one more person. All venue names are invented. Choose <strong>Auto</strong> in Random words to use these patterns. Pick any number from 3 to 10 for exactly that many separate words. This switches complexity to Custom. If you use your own lines, any words or initials you add come first and are extra.</p>  <p>Sentence passwords can exceed 100 characters. Check the length and allowed characters where you plan to use one. Stronger Hinglish sentences contain a time with a colon.</p></details>
+  <details><summary>How strength is estimated</summary>  <p>When <strong>Advanced settings</strong> is open, the password panel shows how many passwords are possible. Wordroll multiplies the available choices for each detail in your selected pattern, accounting for options already used. An optional digit multiplies it by ten. The bit count measures that randomness. Fixed words, personal lines, capitalization and separators earn no extra bits.</p><p>Wordroll marks a password as strong when its random choices offer at least as many possibilities as six random words from the full English list. Personal text is treated as known. The estimate cannot predict how a site will store your password.</p>  <p>For sentence counts, Wordroll uses 365 calendar dates and, in Stronger, 840 times from 8 am to 9:59 pm. It selects distinct names from 512, distinct stops from 128 destinations for trips, or three distinct dishes from 256 menu items for orders. Venues combine a descriptor, a noun and a venue type. The two stays on a trip have different types.</p></details>
+  <details id="sourceInfo"><summary>Word list &amp; license</summary>  <small>Word list adapted from the Electronic Frontier Foundation’s Long Wordlist, with dice codes removed. Source &nbsp; www.eff.org/dice &nbsp; · &nbsp; CC BY 4.0 &nbsp; creativecommons.org/licenses/by/4.0/</small></details>
+</dialog>
+<script>
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  // Electronic Frontier Foundation, Long Wordlist, CC BY 4.0.
+  // https://www.eff.org/files/2016/07/18/eff_large_wordlist.txt
+  // https://creativecommons.org/licenses/by/4.0/  Dice codes removed.
+  const list = `abacus abdomen abdominal abide abiding ability ablaze able abnormal abrasion abrasive abreast
+abridge abroad abruptly absence absentee absently absinthe absolute absolve abstain abstract absurd
+accent acclaim acclimate accompany account accuracy accurate accustom acetone achiness aching acid
+acorn acquaint acquire acre acrobat acronym acting action activate activator active activism
+activist activity actress acts acutely acuteness aeration aerobics aerosol aerospace afar affair
+affected affecting affection affidavit affiliate affirm affix afflicted affluent afford affront aflame
+afloat aflutter afoot afraid afterglow afterlife aftermath aftermost afternoon aged ageless agency
+agenda agent aggregate aghast agile agility aging agnostic agonize agonizing agony agreeable
+agreeably agreed agreeing agreement aground ahead ahoy aide aids aim ajar alabaster
+alarm albatross album alfalfa algebra algorithm alias alibi alienable alienate aliens alike
+alive alkaline alkalize almanac almighty almost aloe aloft aloha alone alongside aloof
+alphabet alright although altitude alto aluminum alumni always amaretto amaze amazingly amber
+ambiance ambiguity ambiguous ambition ambitious ambulance ambush amendable amendment amends amenity amiable
+amicably amid amigo amino amiss ammonia ammonium amnesty amniotic among amount amperage
+ample amplifier amplify amply amuck amulet amusable amused amusement amuser amusing anaconda
+anaerobic anagram anatomist anatomy anchor anchovy ancient android anemia anemic aneurism anew
+angelfish angelic anger angled angler angles angling angrily angriness anguished angular animal
+animate animating animation animator anime animosity ankle annex annotate announcer annoying annually
+annuity anointer another answering antacid antarctic anteater antelope antennae anthem anthill anthology
+antibody antics antidote antihero antiquely antiques antiquity antirust antitoxic antitrust antiviral antivirus
+antler antonym antsy anvil anybody anyhow anymore anyone anyplace anything anytime anyway
+anywhere aorta apache apostle appealing appear appease appeasing appendage appendix appetite appetizer
+applaud applause apple appliance applicant applied apply appointee appraisal appraiser apprehend approach
+approval approve apricot april apron aptitude aptly aqua aqueduct arbitrary arbitrate ardently
+area arena arguable arguably argue arise armadillo armband armchair armed armful armhole
+arming armless armoire armored armory armrest army aroma arose around arousal arrange
+array arrest arrival arrive arrogance arrogant arson art ascend ascension ascent ascertain
+ashamed ashen ashes ashy aside askew asleep asparagus aspect aspirate aspire aspirin
+astonish astound astride astrology astronaut astronomy astute atlantic atlas atom atonable atop
+atrium atrocious atrophy attach attain attempt attendant attendee attention attentive attest attic
+attire attitude attractor attribute atypical auction audacious audacity audible audibly audience audio
+audition augmented august authentic author autism autistic autograph automaker automated automatic autopilot
+available avalanche avatar avenge avenging avenue average aversion avert aviation aviator avid
+avoid await awaken award aware awhile awkward awning awoke awry axis babble
+babbling babied baboon backache backboard backboned backdrop backed backer backfield backfire backhand
+backing backlands backlash backless backlight backlit backlog backpack backpedal backrest backroom backshift
+backside backslid backspace backspin backstab backstage backtalk backtrack backup backward backwash backwater
+backyard bacon bacteria bacterium badass badge badland badly badness baffle baffling bagel
+bagful baggage bagged baggie bagginess bagging baggy bagpipe baguette baked bakery bakeshop
+baking balance balancing balcony balmy balsamic bamboo banana banish banister banjo bankable
+bankbook banked banker banking banknote bankroll banner bannister banshee banter barbecue barbed
+barbell barber barcode barge bargraph barista baritone barley barmaid barman barn barometer
+barrack barracuda barrel barrette barricade barrier barstool bartender barterer bash basically basics
+basil basin basis basket batboy batch bath baton bats battalion battered battering
+battery batting battle bauble bazooka blabber bladder blade blah blame blaming blanching
+blandness blank blaspheme blasphemy blast blatancy blatantly blazer blazing bleach bleak bleep
+blemish blend bless blighted blimp bling blinked blinker blinking blinks blip blissful
+blitz blizzard bloated bloating blob blog bloomers blooming blooper blot blouse blubber
+bluff bluish blunderer blunt blurb blurred blurry blurt blush blustery boaster boastful
+boasting boat bobbed bobbing bobble bobcat bobsled bobtail bodacious body bogged boggle
+bogus boil bok bolster bolt bonanza bonded bonding bondless boned bonehead boneless
+bonelike boney bonfire bonnet bonsai bonus bony boogeyman boogieman book boondocks booted
+booth bootie booting bootlace bootleg boots boozy borax boring borough borrower borrowing
+boss botanical botanist botany botch both bottle bottling bottom bounce bouncing bouncy
+bounding boundless bountiful bovine boxcar boxer boxing boxlike boxy breach breath breeches
+breeching breeder breeding breeze breezy brethren brewery brewing briar bribe brick bride
+bridged brigade bright brilliant brim bring brink brisket briskly briskness bristle brittle
+broadband broadcast broaden broadly broadness broadside broadways broiler broiling broken broker bronchial
+bronco bronze bronzing brook broom brought browbeat brownnose browse browsing bruising brunch
+brunette brunt brush brussels brute brutishly bubble bubbling bubbly buccaneer bucked bucket
+buckle buckshot buckskin bucktooth buckwheat buddhism buddhist budding buddy budget buffalo buffed
+buffer buffing buffoon buggy bulb bulge bulginess bulgur bulk bulldog bulldozer bullfight
+bullfrog bullhorn bullion bullish bullpen bullring bullseye bullwhip bully bunch bundle bungee
+bunion bunkbed bunkhouse bunkmate bunny bunt busboy bush busily busload bust busybody
+buzz cabana cabbage cabbie cabdriver cable caboose cache cackle cacti cactus caddie
+caddy cadet cadillac cadmium cage cahoots cake calamari calamity calcium calculate calculus
+caliber calibrate calm caloric calorie calzone camcorder cameo camera camisole camper campfire
+camping campsite campus canal canary cancel candied candle candy cane canine canister
+cannabis canned canning cannon cannot canola canon canopener canopy canteen canyon capable
+capably capacity cape capillary capital capitol capped capricorn capsize capsule caption captivate
+captive captivity capture caramel carat caravan carbon cardboard carded cardiac cardigan cardinal
+cardstock carefully caregiver careless caress caretaker cargo caring carless carload carmaker carnage
+carnation carnival carnivore carol carpenter carpentry carpool carport carried carrot carrousel carry
+cartel cartload carton cartoon cartridge cartwheel carve carving carwash cascade case cash
+casing casino casket cassette casually casualty catacomb catalog catalyst catalyze catapult cataract
+catatonic catcall catchable catcher catching catchy caterer catering catfight catfish cathedral cathouse
+catlike catnap catnip catsup cattail cattishly cattle catty catwalk caucasian caucus causal
+causation cause causing cauterize caution cautious cavalier cavalry caviar cavity cedar celery
+celestial celibacy celibate celtic cement census ceramics ceremony certainly certainty certified certify
+cesarean cesspool chafe chaffing chain chair chalice challenge chamber chamomile champion chance
+change channel chant chaos chaperone chaplain chapped chaps chapter character charbroil charcoal
+charger charging chariot charity charm charred charter charting chase chasing chaste chastise
+chastity chatroom chatter chatting chatty cheating cheddar cheek cheer cheese cheesy chef
+chemicals chemist chemo cherisher cherub chess chest chevron chevy chewable chewer chewing
+chewy chief chihuahua childcare childhood childish childless childlike chili chill chimp chip
+chirping chirpy chitchat chivalry chive chloride chlorine choice chokehold choking chomp chooser
+choosing choosy chop chosen chowder chowtime chrome chubby chuck chug chummy chump
+chunk churn chute cider cilantro cinch cinema cinnamon circle circling circular circulate
+circus citable citadel citation citizen citric citrus city civic civil clad claim
+clambake clammy clamor clamp clamshell clang clanking clapped clapper clapping clarify clarinet
+clarity clash clasp class clatter clause clavicle claw clay clean clear cleat
+cleaver cleft clench clergyman clerical clerk clever clicker client climate climatic cling
+clinic clinking clip clique cloak clobber clock clone cloning closable closure clothes
+clothing cloud clover clubbed clubbing clubhouse clump clumsily clumsy clunky clustered clutch
+clutter coach coagulant coastal coaster coasting coastland coastline coat coauthor cobalt cobbler
+cobweb cocoa coconut cod coeditor coerce coexist coffee cofounder cognition cognitive cogwheel
+coherence coherent cohesive coil coke cola cold coleslaw coliseum collage collapse collar
+collected collector collide collie collision colonial colonist colonize colony colossal colt coma
+come comfort comfy comic coming comma commence commend comment commerce commode commodity
+commodore common commotion commute commuting compacted compacter compactly compactor companion company compare
+compel compile comply component composed composer composite compost composure compound compress comprised
+computer computing comrade concave conceal conceded concept concerned concert conch concierge concise
+conclude concrete concur condense condiment condition condone conducive conductor conduit cone confess
+confetti confidant confident confider confiding configure confined confining confirm conflict conform confound
+confront confused confusing confusion congenial congested congrats congress conical conjoined conjure conjuror
+connected connector consensus consent console consoling consonant constable constant constrain constrict construct
+consult consumer consuming contact container contempt contend contented contently contents contest context
+contort contour contrite control contusion convene convent copartner cope copied copier copilot
+coping copious copper copy coral cork cornball cornbread corncob cornea corned corner
+cornfield cornflake cornhusk cornmeal cornstalk corny coronary coroner corporal corporate corral correct
+corridor corrode corroding corrosive corsage corset cortex cosigner cosmetics cosmic cosmos cosponsor
+cost cottage cotton couch cough could countable countdown counting countless country county
+courier covenant cover coveted coveting coyness cozily coziness cozy crabbing crabgrass crablike
+crabmeat cradle cradling crafter craftily craftsman craftwork crafty cramp cranberry crane cranial
+cranium crank crate crave craving crawfish crawlers crawling crayfish crayon crazed crazily
+craziness crazy creamed creamer creamlike crease creasing creatable create creation creative creature
+credible credibly credit creed creme creole crepe crept crescent crested cresting crestless
+crevice crewless crewman crewmate crib cricket cried crier crimp crimson cringe cringing
+crinkle crinkly crisped crisping crisply crispness crispy criteria critter croak crock crook
+croon crop cross crouch crouton crowbar crowd crown crucial crudely crudeness cruelly
+cruelness cruelty crumb crummiest crummy crumpet crumpled cruncher crunching crunchy crusader crushable
+crushed crusher crushing crust crux crying cryptic crystal cubbyhole cube cubical cubicle
+cucumber cuddle cuddly cufflink culinary culminate culpable culprit cultivate cultural culture cupbearer
+cupcake cupid cupped cupping curable curator curdle cure curfew curing curled curler
+curliness curling curly curry curse cursive cursor curtain curtly curtsy curvature curve
+curvy cushy cusp cussed custard custodian custody customary customer customize customs cut
+cycle cyclic cycling cyclist cylinder cymbal cytoplasm cytoplast dab dad daffodil dagger
+daily daintily dainty dairy daisy dallying dance dancing dandelion dander dandruff dandy
+danger dangle dangling daredevil dares daringly darkened darkening darkish darkness darkroom darling
+darn dart darwinism dash dastardly data datebook dating daughter daunting dawdler dawn
+daybed daybreak daycare daydream daylight daylong dayroom daytime dazzler dazzling deacon deafening
+deafness dealer dealing dealmaker dealt dean debatable debate debating debit debrief debtless
+debtor debug debunk decade decaf decal decathlon decay deceased deceit deceiver deceiving
+december decency decent deception deceptive decibel decidable decimal decimeter decipher deck declared
+decline decode decompose decorated decorator decoy decrease decree dedicate dedicator deduce deduct
+deed deem deepen deeply deepness deface defacing defame default defeat defection defective
+defendant defender defense defensive deferral deferred defiance defiant defile defiling define definite
+deflate deflation deflator deflected deflector defog deforest defraud defrost deftly defuse defy
+degraded degrading degrease degree dehydrate deity dejected delay delegate delegator delete deletion
+delicacy delicate delicious delighted delirious delirium deliverer delivery delouse delta deluge delusion
+deluxe demanding demeaning demeanor demise democracy democrat demote demotion demystify denatured deniable
+denial denim denote dense density dental dentist denture deny deodorant deodorize departed
+departure depict deplete depletion deplored deploy deport depose depraved depravity deprecate depress
+deprive depth deputize deputy derail deranged derby derived desecrate deserve deserving designate
+designed designer designing deskbound desktop deskwork desolate despair despise despite destiny destitute
+destruct detached detail detection detective detector detention detergent detest detonate detonator detoxify
+detract deuce devalue deviancy deviant deviate deviation deviator device devious devotedly devotee
+devotion devourer devouring devoutly dexterity dexterous diabetes diabetic diabolic diagnoses diagnosis diagram
+dial diameter diaper diaphragm diary dice dicing dictate dictation dictator difficult diffused
+diffuser diffusion diffusive dig dilation diligence diligent dill dilute dime diminish dimly
+dimmed dimmer dimness dimple diner dingbat dinghy dinginess dingo dingy dining dinner
+diocese dioxide diploma dipped dipper dipping directed direction directive directly directory direness
+dirtiness disabled disagree disallow disarm disarray disaster disband disbelief disburse discard discern
+discharge disclose discolor discount discourse discover discuss disdain disengage disfigure disgrace dish
+disinfect disjoin disk dislike disliking dislocate dislodge disloyal dismantle dismay dismiss dismount
+disobey disorder disown disparate disparity dispatch dispense dispersal dispersed disperser displace display
+displease disposal dispose disprove dispute disregard disrupt dissuade distance distant distaste distill
+distinct distort distract distress district distrust ditch ditto ditzy dividable divided dividend
+dividers dividing divinely diving divinity divisible divisibly division divisive divorcee dizziness dizzy
+doable docile dock doctrine document dodge dodgy doily doing dole dollar dollhouse
+dollop dolly dolphin domain domelike domestic dominion dominoes donated donation donator donor
+donut doodle doorbell doorframe doorknob doorman doormat doornail doorpost doorstep doorstop doorway
+doozy dork dormitory dorsal dosage dose dotted doubling douche dove down dowry
+doze drab dragging dragonfly dragonish dragster drainable drainage drained drainer drainpipe dramatic
+dramatize drank drapery drastic draw dreaded dreadful dreadlock dreamboat dreamily dreamland dreamless
+dreamlike dreamt dreamy drearily dreary drench dress drew dribble dried drier drift
+driller drilling drinkable drinking dripping drippy drivable driven driver driveway driving drizzle
+drizzly drone drool droop drop-down dropbox dropkick droplet dropout dropper drove drown
+drowsily drudge drum dry dubbed dubiously duchess duckbill ducking duckling ducktail ducky
+duct dude duffel dugout duh duke duller dullness duly dumping dumpling dumpster
+duo dupe duplex duplicate duplicity durable durably duration duress during dusk dust
+dutiful duty duvet dwarf dweeb dwelled dweller dwelling dwindle dwindling dynamic dynamite
+dynasty dyslexia dyslexic each eagle earache eardrum earflap earful earlobe early earmark
+earmuff earphone earpiece earplugs earring earshot earthen earthlike earthling earthly earthworm earthy
+earwig easeful easel easiest easily easiness easing eastbound eastcoast easter eastward eatable
+eaten eatery eating eats ebay ebony ebook ecard eccentric echo eclair eclipse
+ecologist ecology economic economist economy ecosphere ecosystem edge edginess edging edgy edition
+editor educated education educator eel effective effects efficient effort eggbeater egging eggnog
+eggplant eggshell egomaniac egotism egotistic either eject elaborate elastic elated elbow eldercare
+elderly eldest electable election elective elephant elevate elevating elevation elevator eleven elf
+eligible eligibly eliminate elite elitism elixir elk ellipse elliptic elm elongated elope
+eloquence eloquent elsewhere elude elusive elves email embargo embark embassy embattled embellish
+ember embezzle emblaze emblem embody embolism emboss embroider emcee emerald emergency emission
+emit emote emoticon emotion empathic empathy emperor emphases emphasis emphasize emphatic empirical
+employed employee employer emporium empower emptier emptiness empty emu enable enactment enamel
+enchanted enchilada encircle enclose enclosure encode encore encounter encourage encroach encrust encrypt
+endanger endeared endearing ended ending endless endnote endocrine endorphin endorse endowment endpoint
+endurable endurance enduring energetic energize energy enforced enforcer engaged engaging engine engorge
+engraved engraver engraving engross engulf enhance enigmatic enjoyable enjoyably enjoyer enjoying enjoyment
+enlarged enlarging enlighten enlisted enquirer enrage enrich enroll enslave ensnare ensure entail
+entangled entering entertain enticing entire entitle entity entomb entourage entrap entree entrench
+entrust entryway entwine enunciate envelope enviable enviably envious envision envoy envy enzyme
+epic epidemic epidermal epidermis epidural epilepsy epileptic epilogue epiphany episode equal equate
+equation equator equinox equipment equity equivocal eradicate erasable erased eraser erasure ergonomic
+errand errant erratic error erupt escalate escalator escapable escapade escapist escargot eskimo
+esophagus espionage espresso esquire essay essence essential establish estate esteemed estimate estimator
+estranged estrogen etching eternal eternity ethanol ether ethically ethics euphemism evacuate evacuee
+evade evaluate evaluator evaporate evasion evasive even everglade evergreen everybody everyday everyone
+evict evidence evident evil evoke evolution evolve exact exalted example excavate excavator
+exceeding exception excess exchange excitable exciting exclaim exclude excluding exclusion exclusive excretion
+excretory excursion excusable excusably excuse exemplary exemplify exemption exerciser exert exes exfoliate
+exhale exhaust exhume exile existing exit exodus exonerate exorcism exorcist expand expanse
+expansion expansive expectant expedited expediter expel expend expenses expensive expert expire expiring
+explain expletive explicit explode exploit explore exploring exponent exporter exposable expose exposure
+express expulsion exquisite extended extending extent extenuate exterior external extinct extortion extradite
+extras extrovert extrude extruding exuberant fable fabric fabulous facebook facecloth facedown faceless
+facelift faceplate faceted facial facility facing facsimile faction factoid factor factsheet factual
+faculty fade fading failing falcon fall false falsify fame familiar family famine
+famished fanatic fancied fanciness fancy fanfare fang fanning fantasize fantastic fantasy fascism
+fastball faster fasting fastness faucet favorable favorably favored favoring favorite fax feast
+federal fedora feeble feed feel feisty feline felt-tip feminine feminism feminist feminize
+femur fence fencing fender ferment fernlike ferocious ferocity ferret ferris ferry fervor
+fester festival festive festivity fetal fetch fever fiber fiction fiddle fiddling fidelity
+fidgeting fidgety fifteen fifth fiftieth fifty figment figure figurine filing filled filler
+filling film filter filth filtrate finale finalist finalize finally finance financial finch
+fineness finer finicky finished finisher finishing finite finless finlike fiscally fit five
+flaccid flagman flagpole flagship flagstick flagstone flail flakily flaky flame flammable flanked
+flanking flannels flap flaring flashback flashbulb flashcard flashily flashing flashy flask flatbed
+flatfoot flatly flatness flatten flattered flatterer flattery flattop flatware flatworm flavored flavorful
+flavoring flaxseed fled fleshed fleshy flick flier flight flinch fling flint flip
+flirt float flock flogging flop floral florist floss flounder flyable flyaway flyer
+flying flyover flypaper foam foe fog foil folic folk follicle follow fondling
+fondly fondness fondue font food fool footage football footbath footboard footer footgear
+foothill foothold footing footless footman footnote footpad footpath footprint footrest footsie footsore
+footwear footwork fossil foster founder founding fountain fox foyer fraction fracture fragile
+fragility fragment fragrance fragrant frail frame framing frantic fraternal frayed fraying frays
+freckled freckles freebase freebee freebie freedom freefall freehand freeing freeload freely freemason
+freeness freestyle freeware freeway freewill freezable freezing freight french frenzied frenzy frequency
+frequent fresh fretful fretted friction friday fridge fried friend frighten frightful frigidity
+frigidly frill fringe frisbee frisk fritter frivolous frolic from front frostbite frosted
+frostily frosting frostlike frosty froth frown frozen fructose frugality frugally fruit frustrate
+frying gab gaffe gag gainfully gaining gains gala gallantly galleria gallery galley
+gallon gallows gallstone galore galvanize gambling game gaming gamma gander gangly gangrene
+gangway gap garage garbage garden gargle garland garlic garment garnet garnish garter
+gas gatherer gathering gating gauging gauntlet gauze gave gawk gazing gear gecko
+geek geiger gem gender generic generous genetics genre gentile gentleman gently gents
+geography geologic geologist geology geometric geometry geranium gerbil geriatric germicide germinate germless
+germproof gestate gestation gesture getaway getting getup giant gibberish giblet giddily giddiness
+giddy gift gigabyte gigahertz gigantic giggle giggling giggly gigolo gilled gills gimmick
+girdle giveaway given giver giving gizmo gizzard glacial glacier glade gladiator gladly
+glamorous glamour glance glancing glandular glare glaring glass glaucoma glazing gleaming gleeful
+glider gliding glimmer glimpse glisten glitch glitter glitzy gloater gloating gloomily gloomy
+glorified glorifier glorify glorious glory gloss glove glowing glowworm glucose glue gluten
+glutinous glutton gnarly gnat goal goatskin goes goggles going goldfish goldmine goldsmith
+golf goliath gonad gondola gone gong good gooey goofball goofiness goofy google
+goon gopher gore gorged gorgeous gory gosling gossip gothic gotten gout gown
+grab graceful graceless gracious gradation graded grader gradient grading gradually graduate graffiti
+grafted grafting grain granddad grandkid grandly grandma grandpa grandson granite granny granola
+grant granular grape graph grapple grappling grasp grass gratified gratify grating gratitude
+gratuity gravel graveness graves graveyard gravitate gravity gravy gray grazing greasily greedily
+greedless greedy green greeter greeting grew greyhound grid grief grievance grieving grievous
+grill grimace grimacing grime griminess grimy grinch grinning grip gristle grit groggily
+groggy groin groom groove grooving groovy grope ground grouped grout grove grower
+growing growl grub grudge grudging grueling gruffly grumble grumbling grumbly grumpily grunge
+grunt guacamole guidable guidance guide guiding guileless guise gulf gullible gully gulp
+gumball gumdrop gumminess gumming gummy gurgle gurgling guru gush gusto gusty gutless
+guts gutter guy guzzler gyration habitable habitant habitat habitual hacked hacker hacking
+hacksaw had haggler haiku half halogen halt halved halves hamburger hamlet hammock
+hamper hamster hamstring handbag handball handbook handbrake handcart handclap handclasp handcraft handcuff
+handed handful handgrip handgun handheld handiness handiwork handlebar handled handler handling handmade
+handoff handpick handprint handrail handsaw handset handsfree handshake handstand handwash handwork handwoven
+handwrite handyman hangnail hangout hangover hangup hankering hankie hanky haphazard happening happier
+happiest happily happiness happy harbor hardcopy hardcore hardcover harddisk hardened hardener hardening
+hardhat hardhead hardiness hardly hardness hardship hardware hardwired hardwood hardy harmful harmless
+harmonica harmonics harmonize harmony harness harpist harsh harvest hash hassle haste hastily
+hastiness hasty hatbox hatchback hatchery hatchet hatching hatchling hate hatless hatred haunt
+haven hazard hazelnut hazily haziness hazing hazy headache headband headboard headcount headdress
+headed header headfirst headgear heading headlamp headless headlock headphone headpiece headrest headroom
+headscarf headset headsman headstand headstone headway headwear heap heat heave heavily heaviness
+heaving hedge hedging heftiness hefty helium helmet helper helpful helping helpless helpline
+hemlock hemstitch hence henchman henna herald herbal herbicide herbs heritage hermit heroics
+heroism herring herself hertz hesitancy hesitant hesitate hexagon hexagram hubcap huddle huddling
+huff hug hula hulk hull human humble humbling humbly humid humiliate humility
+humming hummus humongous humorist humorless humorous humpback humped humvee hunchback hundredth hunger
+hungrily hungry hunk hunter hunting huntress huntsman hurdle hurled hurler hurling hurray
+hurricane hurried hurry hurt husband hush husked huskiness hut hybrid hydrant hydrated
+hydration hydrogen hydroxide hyperlink hypertext hyphen hypnoses hypnosis hypnotic hypnotism hypnotist hypnotize
+hypocrisy hypocrite ibuprofen ice iciness icing icky icon icy idealism idealist idealize
+ideally idealness identical identify identity ideology idiocy idiom idly igloo ignition ignore
+iguana illicitly illusion illusive image imaginary imagines imaging imbecile imitate imitation immature
+immerse immersion imminent immobile immodest immorally immortal immovable immovably immunity immunize impaired
+impale impart impatient impeach impeding impending imperfect imperial impish implant implement implicate
+implicit implode implosion implosive imply impolite important importer impose imposing impotence impotency
+impotent impound imprecise imprint imprison impromptu improper improve improving improvise imprudent impulse
+impulsive impure impurity iodine iodize ion ipad iphone ipod irate irk iron
+irregular irrigate irritable irritably irritant irritate islamic islamist isolated isolating isolation isotope
+issue issuing italicize italics item itinerary itunes ivory ivy jab jackal jacket
+jackknife jackpot jailbird jailbreak jailer jailhouse jalapeno jam janitor january jargon jarring
+jasmine jaundice jaunt java jawed jawless jawline jaws jaybird jaywalker jazz jeep
+jeeringly jellied jelly jersey jester jet jiffy jigsaw jimmy jingle jingling jinx
+jitters jittery job jockey jockstrap jogger jogging john joining jokester jokingly jolliness
+jolly jolt jot jovial joyfully joylessly joyous joyride joystick jubilance jubilant judge
+judgingly judicial judiciary judo juggle juggling jugular juice juiciness juicy jujitsu jukebox
+july jumble jumbo jump junction juncture june junior juniper junkie junkman junkyard
+jurist juror jury justice justifier justify justly justness juvenile kabob kangaroo karaoke
+karate karma kebab keenly keenness keep keg kelp kennel kept kerchief kerosene
+kettle kick kiln kilobyte kilogram kilometer kilowatt kilt kimono kindle kindling kindly
+kindness kindred kinetic kinfolk king kinship kinsman kinswoman kissable kisser kissing kitchen
+kite kitten kitty kiwi kleenex knapsack knee knelt knickers knoll koala kooky
+kosher krypton kudos kung labored laborer laboring laborious labrador ladder ladies ladle
+ladybug ladylike lagged lagging lagoon lair lake lance landed landfall landfill landing
+landlady landless landline landlord landmark landmass landmine landowner landscape landside landslide language
+lankiness lanky lantern lapdog lapel lapped lapping laptop lard large lark lash
+lasso last latch late lather latitude latrine latter latticed launch launder laundry
+laurel lavender lavish laxative lazily laziness lazy lecturer left legacy legal legend
+legged leggings legible legibly legislate lego legroom legume legwarmer legwork lemon lend
+length lens lent leotard lesser letdown lethargic lethargy letter lettuce level leverage
+levers levitate levitator liability liable liberty librarian library licking licorice lid life
+lifter lifting liftoff ligament likely likeness likewise liking lilac lilly lily limb
+limeade limelight limes limit limping limpness line lingo linguini linguist lining linked
+linoleum linseed lint lion lip liquefy liqueur liquid lisp list litigate litigator
+litmus litter little livable lived lively liver livestock lividly living lizard lubricant
+lubricate lucid luckily luckiness luckless lucrative ludicrous lugged lukewarm lullaby lumber luminance
+luminous lumpiness lumping lumpish lunacy lunar lunchbox luncheon lunchroom lunchtime lung lurch
+lure luridness lurk lushly lushness luster lustfully lustily lustiness lustrous lusty luxurious
+luxury lying lyrically lyricism lyricist lyrics macarena macaroni macaw mace machine machinist
+magazine magenta maggot magical magician magma magnesium magnetic magnetism magnetize magnifier magnify
+magnitude magnolia mahogany maimed majestic majesty majorette majority makeover maker makeshift making
+malformed malt mama mammal mammary mammogram manager managing manatee mandarin mandate mandatory
+mandolin manger mangle mango mangy manhandle manhole manhood manhunt manicotti manicure manifesto
+manila mankind manlike manliness manly manmade manned mannish manor manpower mantis mantra
+manual many map marathon marauding marbled marbles marbling march mardi margarine margarita
+margin marigold marina marine marital maritime marlin marmalade maroon married marrow marry
+marshland marshy marsupial marvelous marxism mascot masculine mashed mashing massager masses massive
+mastiff matador matchbook matchbox matcher matching matchless material maternal maternity math mating
+matriarch matrimony matrix matron matted matter maturely maturing maturity mauve maverick maximize
+maximum maybe mayday mayflower moaner moaning mobile mobility mobilize mobster mocha mocker
+mockup modified modify modular modulator module moisten moistness moisture molar molasses mold
+molecular molecule molehill mollusk mom monastery monday monetary monetize moneybags moneyless moneywise
+mongoose mongrel monitor monkhood monogamy monogram monologue monopoly monorail monotone monotype monoxide
+monsieur monsoon monstrous monthly monument moocher moodiness moody mooing moonbeam mooned moonlight
+moonlike moonlit moonrise moonscape moonshine moonstone moonwalk mop morale morality morally morbidity
+morbidly morphine morphing morse mortality mortally mortician mortified mortify mortuary mosaic mossy
+most mothball mothproof motion motivate motivator motive motocross motor motto mountable mountain
+mounted mounting mourner mournful mouse mousiness moustache mousy mouth movable move movie
+moving mower mowing much muck mud mug mulberry mulch mule mulled mullets
+multiple multiply multitask multitude mumble mumbling mumbo mummified mummify mummy mumps munchkin
+mundane municipal muppet mural murkiness murky murmuring muscular museum mushily mushiness mushroom
+mushy music musket muskiness musky mustang mustard muster mustiness musty mutable mutate
+mutation mute mutilated mutilator mutiny mutt mutual muzzle myself myspace mystified mystify
+myth nacho nag nail name naming nanny nanometer nape napkin napped napping
+nappy narrow nastily nastiness national native nativity natural nature naturist nautical navigate
+navigator navy nearby nearest nearly nearness neatly neatness nebula nebulizer nectar negate
+negation negative neglector negligee negligent negotiate nemeses nemesis neon nephew nerd nervous
+nervy nest net neurology neuron neurosis neurotic neuter neutron never next nibble
+nickname nicotine niece nifty nimble nimbly nineteen ninetieth ninja nintendo ninth nuclear
+nuclei nucleus nugget nullify number numbing numbly numbness numeral numerate numerator numeric
+numerous nuptials nursery nursing nurture nutcase nutlike nutmeg nutrient nutshell nuttiness nutty
+nuzzle nylon oaf oak oasis oat obedience obedient obituary object obligate obliged
+oblivion oblivious oblong obnoxious oboe obscure obscurity observant observer observing obsessed obsession
+obsessive obsolete obstacle obstinate obstruct obtain obtrusive obtuse obvious occultist occupancy occupant
+occupier occupy ocean ocelot octagon octane october octopus ogle oil oink ointment
+okay old olive olympics omega omen ominous omission omit omnivore onboard oncoming
+ongoing onion online onlooker only onscreen onset onshore onslaught onstage onto onward
+onyx oops ooze oozy opacity opal open operable operate operating operation operative
+operator opium opossum opponent oppose opposing opposite oppressed oppressor opt opulently osmosis
+other otter ouch ought ounce outage outback outbid outboard outbound outbreak outburst
+outcast outclass outcome outdated outdoors outer outfield outfit outflank outgoing outgrow outhouse
+outing outlast outlet outline outlook outlying outmatch outmost outnumber outplayed outpost outpour
+output outrage outrank outreach outright outscore outsell outshine outshoot outsider outskirts outsmart
+outsource outspoken outtakes outthink outward outweigh outwit oval ovary oven overact overall
+overarch overbid overbill overbite overblown overboard overbook overbuilt overcast overcoat overcome overcook
+overcrowd overdraft overdrawn overdress overdrive overdue overeager overeater overexert overfed overfeed overfill
+overflow overfull overgrown overhand overhang overhaul overhead overhear overheat overhung overjoyed overkill
+overlabor overlaid overlap overlay overload overlook overlord overlying overnight overpass overpay overplant
+overplay overpower overprice overrate overreach overreact override overripe overrule overrun overshoot overshot
+oversight oversized oversleep oversold overspend overstate overstay overstep overstock overstuff oversweet overtake
+overthrow overtime overtly overtone overture overturn overuse overvalue overview overwrite owl oxford
+oxidant oxidation oxidize oxidizing oxygen oxymoron oyster ozone paced pacemaker pacific pacifier
+pacifism pacifist pacify padded padding paddle paddling padlock pagan pager paging pajamas
+palace palatable palm palpable palpitate paltry pampered pamperer pampers pamphlet panama pancake
+pancreas panda pandemic pang panhandle panic panning panorama panoramic panther pantomime pantry
+pants pantyhose paparazzi papaya paper paprika papyrus parabola parachute parade paradox paragraph
+parakeet paralegal paralyses paralysis paralyze paramedic parameter paramount parasail parasite parasitic parcel
+parched parchment pardon parish parka parking parkway parlor parmesan parole parrot parsley
+parsnip partake parted parting partition partly partner partridge party passable passably passage
+passcode passenger passerby passing passion passive passivism passover passport password pasta pasted
+pastel pastime pastor pastrami pasture pasty patchwork patchy paternal paternity path patience
+patient patio patriarch patriot patrol patronage patronize pauper pavement paver pavestone pavilion
+paving pawing payable payback paycheck payday payee payer paying payment payphone payroll
+pebble pebbly pecan pectin peculiar peddling pediatric pedicure pedigree pedometer pegboard pelican
+pellet pelt pelvis penalize penalty pencil pendant pending penholder penknife pennant penniless
+penny penpal pension pentagon pentagram pep perceive percent perch percolate perennial perfected
+perfectly perfume periscope perish perjurer perjury perkiness perky perm peroxide perpetual perplexed
+persecute persevere persuaded persuader pesky peso pessimism pessimist pester pesticide petal petite
+petition petri petroleum petted petticoat pettiness petty petunia phantom phobia phoenix phonebook
+phoney phonics phoniness phony phosphate photo phrase phrasing placard placate placidly plank
+planner plant plasma plaster plastic plated platform plating platinum platonic platter platypus
+plausible plausibly playable playback player playful playgroup playhouse playing playlist playmaker playmate
+playoff playpen playroom playset plaything playtime plaza pleading pleat pledge plentiful plenty
+plethora plexiglas pliable plod plop plot plow ploy pluck plug plunder plunging
+plural plus plutonium plywood poach pod poem poet pogo pointed pointer pointing
+pointless pointy poise poison poker poking polar police policy polio polish politely
+polka polo polyester polygon polygraph polymer poncho pond pony popcorn pope poplar
+popper poppy popsicle populace popular populate porcupine pork porous porridge portable portal
+portfolio porthole portion portly portside poser posh posing possible possibly possum postage
+postal postbox postcard posted poster posting postnasal posture postwar pouch pounce pouncing
+pound pouring pout powdered powdering powdery power powwow pox praising prance prancing
+pranker prankish prankster prayer praying preacher preaching preachy preamble precinct precise precision
+precook precut predator predefine predict preface prefix preflight preformed pregame pregnancy pregnant
+preheated prelaunch prelaw prelude premiere premises premium prenatal preoccupy preorder prepaid prepay
+preplan preppy preschool prescribe preseason preset preshow president presoak press presume presuming
+preteen pretended pretender pretense pretext pretty pretzel prevail prevalent prevent preview previous
+prewar prewashed prideful pried primal primarily primary primate primer primp princess print
+prior prism prison prissy pristine privacy private privatize prize proactive probable probably
+probation probe probing probiotic problem procedure process proclaim procreate procurer prodigal prodigy
+produce product profane profanity professed professor profile profound profusely progeny prognosis program
+progress projector prologue prolonged promenade prominent promoter promotion prompter promptly prone prong
+pronounce pronto proofing proofread proofs propeller properly property proponent proposal propose props
+prorate protector protegee proton prototype protozoan protract protrude proud provable proved proven
+provided provider providing province proving provoke provoking provolone prowess prowler prowling proximity
+proxy prozac prude prudishly prune pruning pry psychic public publisher pucker pueblo
+pug pull pulmonary pulp pulsate pulse pulverize puma pumice pummel punch punctual
+punctuate punctured pungent punisher punk pupil puppet puppy purchase pureblood purebred purely
+pureness purgatory purge purging purifier purify purist puritan purity purple purplish purposely
+purr purse pursuable pursuant pursuit purveyor pushcart pushchair pusher pushiness pushing pushover
+pushpin pushup pushy putdown putt puzzle puzzling pyramid pyromania python quack quadrant
+quail quaintly quake quaking qualified qualifier qualify quality qualm quantum quarrel quarry
+quartered quarterly quarters quartet quench query quicken quickly quickness quicksand quickstep quiet
+quill quilt quintet quintuple quirk quit quiver quizzical quotable quotation quote rabid
+race racing racism rack racoon radar radial radiance radiantly radiated radiation radiator
+radio radish raffle raft rage ragged raging ragweed raider railcar railing railroad
+railway raisin rake raking rally ramble rambling ramp ramrod ranch rancidity random
+ranged ranger ranging ranked ranking ransack ranting rants rare rarity rascal rash
+rasping ravage raven ravine raving ravioli ravishing reabsorb reach reacquire reaction reactive
+reactor reaffirm ream reanalyze reappear reapply reappoint reapprove rearrange rearview reason reassign
+reassure reattach reawake rebalance rebate rebel rebirth reboot reborn rebound rebuff rebuild
+rebuilt reburial rebuttal recall recant recapture recast recede recent recess recharger recipient
+recital recite reckless reclaim recliner reclining recluse reclusive recognize recoil recollect recolor
+reconcile reconfirm reconvene recopy record recount recoup recovery recreate rectal rectangle rectified
+rectify recycled recycler recycling reemerge reenact reenter reentry reexamine referable referee reference
+refill refinance refined refinery refining refinish reflected reflector reflex reflux refocus refold
+reforest reformat reformed reformer reformist refract refrain refreeze refresh refried refueling refund
+refurbish refurnish refusal refuse refusing refutable refute regain regalia regally reggae regime
+region register registrar registry regress regretful regroup regular regulate regulator rehab reheat
+rehire rehydrate reimburse reissue reiterate rejoice rejoicing rejoin rekindle relapse relapsing relatable
+related relation relative relax relay relearn release relenting reliable reliably reliance reliant
+relic relieve relieving relight relish relive reload relocate relock reluctant rely remake
+remark remarry rematch remedial remedy remember reminder remindful remission remix remnant remodeler
+remold remorse remote removable removal removed remover removing rename renderer rendering rendition
+renegade renewable renewably renewal renewed renounce renovate renovator rentable rental rented renter
+reoccupy reoccur reopen reorder repackage repacking repaint repair repave repaying repayment repeal
+repeated repeater repent rephrase replace replay replica reply reporter repose repossess repost
+repressed reprimand reprint reprise reproach reprocess reproduce reprogram reps reptile reptilian repugnant
+repulsion repulsive repurpose reputable reputably request require requisite reroute rerun resale resample
+rescuer reseal research reselect reseller resemble resend resent reset reshape reshoot reshuffle
+residence residency resident residual residue resigned resilient resistant resisting resize resolute resolved
+resonant resonate resort resource respect resubmit result resume resupply resurface resurrect retail
+retainer retaining retake retaliate retention rethink retinal retired retiree retiring retold retool
+retorted retouch retrace retract retrain retread retreat retrial retrieval retriever retry return
+retying retype reunion reunite reusable reuse reveal reveler revenge revenue reverb revered
+reverence reverend reversal reverse reversing reversion revert revisable revise revision revisit revivable
+revival reviver reviving revocable revoke revolt revolver revolving reward rewash rewind rewire
+reword rework rewrap rewrite rhyme ribbon ribcage rice riches richly richness rickety
+ricotta riddance ridden ride riding rifling rift rigging rigid rigor rimless rimmed
+rind rink rinse rinsing riot ripcord ripeness ripening ripping ripple rippling riptide
+rise rising risk risotto ritalin ritzy rival riverbank riverbed riverboat riverside riveter
+riveting roamer roaming roast robbing robe robin robotics robust rockband rocker rocket
+rockfish rockiness rocking rocklike rockslide rockstar rocky rogue roman romp rope roping
+roster rosy rotten rotting rotunda roulette rounding roundish roundness roundup roundworm routine
+routing rover roving royal rubbed rubber rubbing rubble rubdown ruby ruckus rudder
+rug ruined rule rumble rumbling rummage rumor runaround rundown runner running runny
+runt runway rupture rural ruse rush rust rut sabbath sabotage sacrament sacred
+sacrifice sadden saddlebag saddled saddling sadly sadness safari safeguard safehouse safely safeness
+saffron saga sage sagging saggy said saint sake salad salami salaried salary
+saline salon saloon salsa salt salutary salute salvage salvaging salvation same sample
+sampling sanction sanctity sanctuary sandal sandbag sandbank sandbar sandblast sandbox sanded sandfish
+sanding sandlot sandpaper sandpit sandstone sandstorm sandworm sandy sanitary sanitizer sank santa
+sapling sappiness sappy sarcasm sarcastic sardine sash sasquatch sassy satchel satiable satin
+satirical satisfied satisfy saturate saturday sauciness saucy sauna savage savanna saved savings
+savior savor saxophone say scabbed scabby scalded scalding scale scaling scallion scallop
+scalping scam scandal scanner scanning scant scapegoat scarce scarcity scarecrow scared scarf
+scarily scariness scarring scary scavenger scenic schedule schematic scheme scheming schilling schnapps
+scholar science scientist scion scoff scolding scone scoop scooter scope scorch scorebook
+scorecard scored scoreless scorer scoring scorn scorpion scotch scoundrel scoured scouring scouting
+scouts scowling scrabble scraggly scrambled scrambler scrap scratch scrawny screen scribble scribe
+scribing scrimmage script scroll scrooge scrounger scrubbed scrubber scruffy scrunch scrutiny scuba
+scuff sculptor sculpture scurvy scuttle secluded secluding seclusion second secrecy secret sectional
+sector secular securely security sedan sedate sedation sedative sediment seduce seducing segment
+seismic seizing seldom selected selection selective selector self seltzer semantic semester semicolon
+semifinal seminar semisoft semisweet senate senator send senior senorita sensation sensitive sensitize
+sensually sensuous sepia september septic septum sequel sequence sequester series sermon serotonin
+serpent serrated serve service serving sesame sessions setback setting settle settling setup
+sevenfold seventeen seventh seventy severity shabby shack shaded shadily shadiness shading shadow
+shady shaft shakable shakily shakiness shaking shaky shale shallot shallow shame shampoo
+shamrock shank shanty shape shaping share sharpener sharper sharpie sharply sharpness shawl
+sheath shed sheep sheet shelf shell shelter shelve shelving sherry shield shifter
+shifting shiftless shifty shimmer shimmy shindig shine shingle shininess shining shiny ship
+shirt shivering shock shone shoplift shopper shopping shoptalk shore shortage shortcake shortcut
+shorten shorter shorthand shortlist shortly shortness shorts shortwave shorty shout shove showbiz
+showcase showdown shower showgirl showing showman shown showoff showpiece showplace showroom showy
+shrank shrapnel shredder shredding shrewdly shriek shrill shrimp shrine shrink shrivel shrouded
+shrubbery shrubs shrug shrunk shucking shudder shuffle shuffling shun shush shut shy
+siamese siberian sibling siding sierra siesta sift sighing silenced silencer silent silica
+silicon silk silliness silly silo silt silver similarly simile simmering simple simplify
+simply sincere sincerity singer singing single singular sinister sinless sinner sinuous sip
+siren sister sitcom sitter sitting situated situation sixfold sixteen sixth sixties sixtieth
+sixtyfold sizable sizably size sizing sizzle sizzling skater skating skedaddle skeletal skeleton
+skeptic sketch skewed skewer skid skied skier skies skiing skilled skillet skillful
+skimmed skimmer skimming skimpily skincare skinhead skinless skinning skinny skintight skipper skipping
+skirmish skirt skittle skydiver skylight skyline skype skyrocket skyward slab slacked slacker
+slacking slackness slacks slain slam slander slang slapping slapstick slashed slashing slate
+slather slaw sled sleek sleep sleet sleeve slept sliceable sliced slicer slicing
+slick slider slideshow sliding slighted slighting slightly slimness slimy slinging slingshot slinky
+slip slit sliver slobbery slogan sloped sloping sloppily sloppy slot slouching slouchy
+sludge slug slum slurp slush sly small smartly smartness smasher smashing smashup
+smell smelting smile smilingly smirk smite smith smitten smock smog smoked smokeless
+smokiness smoking smoky smolder smooth smother smudge smudgy smuggler smuggling smugly smugness
+snack snagged snaking snap snare snarl snazzy sneak sneer sneeze sneezing snide
+sniff snippet snipping snitch snooper snooze snore snoring snorkel snort snout snowbird
+snowboard snowbound snowcap snowdrift snowdrop snowfall snowfield snowflake snowiness snowless snowman snowplow
+snowshoe snowstorm snowsuit snowy snub snuff snuggle snugly snugness speak spearfish spearhead
+spearman spearmint species specimen specked speckled specks spectacle spectator spectrum speculate speech
+speed spellbind speller spelling spendable spender spending spent spew sphere spherical sphinx
+spider spied spiffy spill spilt spinach spinal spindle spinner spinning spinout spinster
+spiny spiral spirited spiritism spirits spiritual splashed splashing splashy splatter spleen splendid
+splendor splice splicing splinter splotchy splurge spoilage spoiled spoiler spoiling spoils spoken
+spokesman sponge spongy sponsor spoof spookily spooky spool spoon spore sporting sports
+sporty spotless spotlight spotted spotter spotting spotty spousal spouse spout sprain sprang
+sprawl spray spree sprig spring sprinkled sprinkler sprint sprite sprout spruce sprung
+spry spud spur sputter spyglass squabble squad squall squander squash squatted squatter
+squatting squeak squealer squealing squeamish squeegee squeeze squeezing squid squiggle squiggly squint
+squire squirt squishier squishy stability stabilize stable stack stadium staff stage staging
+stagnant stagnate stainable stained staining stainless stalemate staleness stalling stallion stamina stammer
+stamp stand stank staple stapling starboard starch stardom stardust starfish stargazer staring
+stark starless starlet starlight starlit starring starry starship starter starting startle startling
+startup starved starving stash state static statistic statue stature status statute statutory
+staunch stays steadfast steadier steadily steadying steam steed steep steerable steering steersman
+stegosaur stellar stem stench stencil step stereo sterile sterility sterilize sterling sternness
+sternum stew stick stiffen stiffly stiffness stifle stifling stillness stilt stimulant stimulate
+stimuli stimulus stinger stingily stinging stingray stingy stinking stinky stipend stipulate stir
+stitch stock stoic stoke stole stomp stonewall stoneware stonework stoning stony stood
+stooge stool stoop stoplight stoppable stoppage stopped stopper stopping stopwatch storable storage
+storeroom storewide storm stout stove stowaway stowing straddle straggler strained strainer straining
+strangely stranger strangle strategic strategy stratus straw stray streak stream street strength
+strenuous strep stress stretch strewn stricken strict stride strife strike striking strive
+striving strobe strode stroller strongbox strongly strongman struck structure strudel struggle strum
+strung strut stubbed stubble stubbly stubborn stucco stuck student studied studio study
+stuffed stuffing stuffy stumble stumbling stump stung stunned stunner stunning stunt stupor
+sturdily sturdy styling stylishly stylist stylized stylus suave subarctic subatomic subdivide subdued
+subduing subfloor subgroup subheader subject sublease sublet sublevel sublime submarine submerge submersed
+submitter subpanel subpar subplot subprime subscribe subscript subsector subside subsiding subsidize subsidy
+subsoil subsonic substance subsystem subtext subtitle subtly subtotal subtract subtype suburb subway
+subwoofer subzero succulent such suction sudden sudoku suds sufferer suffering suffice suffix
+suffocate suffrage sugar suggest suing suitable suitably suitcase suitor sulfate sulfide sulfite
+sulfur sulk sullen sulphate sulphuric sultry superbowl superglue superhero superior superjet superman
+supermom supernova supervise supper supplier supply support supremacy supreme surcharge surely sureness
+surface surfacing surfboard surfer surgery surgical surging surname surpass surplus surprise surreal
+surrender surrogate surround survey survival survive surviving survivor sushi suspect suspend suspense
+sustained sustainer swab swaddling swagger swampland swan swapping swarm sway swear sweat
+sweep swell swept swerve swifter swiftly swiftness swimmable swimmer swimming swimsuit swimwear
+swinger swinging swipe swirl switch swivel swizzle swooned swoop swoosh swore sworn
+swung sycamore sympathy symphonic symphony symptom synapse syndrome synergy synopses synopsis synthesis
+synthetic syrup system t-shirt tabasco tabby tableful tables tablet tableware tabloid tackiness
+tacking tackle tackling tacky taco tactful tactical tactics tactile tactless tadpole taekwondo
+tag tainted take taking talcum talisman tall talon tamale tameness tamer tamper
+tank tanned tannery tanning tantrum tapeless tapered tapering tapestry tapioca tapping taps
+tarantula target tarmac tarnish tarot tartar tartly tartness task tassel taste tastiness
+tasting tasty tattered tattle tattling tattoo taunt tavern thank that thaw theater
+theatrics thee theft theme theology theorize thermal thermos thesaurus these thesis thespian
+thicken thicket thickness thieving thievish thigh thimble thing think thinly thinner thinness
+thinning thirstily thirsting thirsty thirteen thirty thong thorn those thousand thrash thread
+threaten threefold thrift thrill thrive thriving throat throbbing throng throttle throwaway throwback
+thrower throwing thud thumb thumping thursday thus thwarting thyself tiara tibia tidal
+tidbit tidiness tidings tidy tiger tighten tightly tightness tightrope tightwad tigress tile
+tiling till tilt timid timing timothy tinderbox tinfoil tingle tingling tingly tinker
+tinkling tinsel tinsmith tint tinwork tiny tipoff tipped tipper tipping tiptoeing tiptop
+tiring tissue trace tracing track traction tractor trade trading tradition traffic tragedy
+trailing trailside train traitor trance tranquil transfer transform translate transpire transport transpose
+trapdoor trapeze trapezoid trapped trapper trapping traps trash travel traverse travesty tray
+treachery treading treadmill treason treat treble tree trekker tremble trembling tremor trench
+trend trespass triage trial triangle tribesman tribunal tribune tributary tribute triceps trickery
+trickily tricking trickle trickster tricky tricolor tricycle trident tried trifle trifocals trillion
+trilogy trimester trimmer trimming trimness trinity trio tripod tripping triumph trivial trodden
+trolling trombone trophy tropical tropics trouble troubling trough trousers trout trowel truce
+truck truffle trump trunks trustable trustee trustful trusting trustless truth try tubby
+tubeless tubular tucking tuesday tug tuition tulip tumble tumbling tummy turban turbine
+turbofan turbojet turbulent turf turkey turmoil turret turtle tusk tutor tutu tux
+tweak tweed tweet tweezers twelve twentieth twenty twerp twice twiddle twiddling twig
+twilight twine twins twirl twistable twisted twister twisting twisty twitch twitter tycoon
+tying tyke udder ultimate ultimatum ultra umbilical umbrella umpire unabashed unable unadorned
+unadvised unafraid unaired unaligned unaltered unarmored unashamed unaudited unawake unaware unbaked unbalance
+unbeaten unbend unbent unbiased unbitten unblended unblessed unblock unbolted unbounded unboxed unbraided
+unbridle unbroken unbuckled unbundle unburned unbutton uncanny uncapped uncaring uncertain unchain unchanged
+uncharted uncheck uncivil unclad unclaimed unclamped unclasp uncle unclip uncloak unclog unclothed
+uncoated uncoiled uncolored uncombed uncommon uncooked uncork uncorrupt uncounted uncouple uncouth uncover
+uncross uncrown uncrushed uncured uncurious uncurled uncut undamaged undated undaunted undead undecided
+undefined underage underarm undercoat undercook undercut underdog underdone underfed underfeed underfoot undergo
+undergrad underhand underline underling undermine undermost underpaid underpass underpay underrate undertake undertone
+undertook undertow underuse underwear underwent underwire undesired undiluted undivided undocked undoing undone
+undrafted undress undrilled undusted undying unearned unearth unease uneasily uneasy uneatable uneaten
+unedited unelected unending unengaged unenvied unequal unethical uneven unexpired unexposed unfailing unfair
+unfasten unfazed unfeeling unfiled unfilled unfitted unfitting unfixable unfixed unflawed unfocused unfold
+unfounded unframed unfreeze unfrosted unfrozen unfunded unglazed ungloved unglue ungodly ungraded ungreased
+unguarded unguided unhappily unhappy unharmed unhealthy unheard unhearing unheated unhelpful unhidden unhinge
+unhitched unholy unhook unicorn unicycle unified unifier uniformed uniformly unify unimpeded uninjured
+uninstall uninsured uninvited union uniquely unisexual unison unissued unit universal universe unjustly
+unkempt unkind unknotted unknowing unknown unlaced unlatch unlawful unleaded unlearned unleash unless
+unleveled unlighted unlikable unlimited unlined unlinked unlisted unlit unlivable unloaded unloader unlocked
+unlocking unlovable unloved unlovely unloving unluckily unlucky unmade unmanaged unmanned unmapped unmarked
+unmasked unmasking unmatched unmindful unmixable unmixed unmolded unmoral unmovable unmoved unmoving unnamable
+unnamed unnatural unneeded unnerve unnerving unnoticed unopened unopposed unpack unpadded unpaid unpainted
+unpaired unpaved unpeeled unpicked unpiloted unpinned unplanned unplanted unpleased unpledged unplowed unplug
+unpopular unproven unquote unranked unrated unraveled unreached unread unreal unreeling unrefined unrelated
+unrented unrest unretired unrevised unrigged unripe unrivaled unroasted unrobed unroll unruffled unruly
+unrushed unsaddle unsafe unsaid unsalted unsaved unsavory unscathed unscented unscrew unsealed unseated
+unsecured unseeing unseemly unseen unselect unselfish unsent unsettled unshackle unshaken unshaved unshaven
+unsheathe unshipped unsightly unsigned unskilled unsliced unsmooth unsnap unsocial unsoiled unsold unsolved
+unsorted unspoiled unspoken unstable unstaffed unstamped unsteady unsterile unstirred unstitch unstopped unstuck
+unstuffed unstylish unsubtle unsubtly unsuited unsure unsworn untagged untainted untaken untamed untangled
+untapped untaxed unthawed unthread untidy untie until untimed untimely untitled untoasted untold
+untouched untracked untrained untreated untried untrimmed untrue untruth unturned untwist untying unusable
+unused unusual unvalued unvaried unvarying unveiled unveiling unvented unviable unvisited unvocal unwanted
+unwarlike unwary unwashed unwatched unweave unwed unwelcome unwell unwieldy unwilling unwind unwired
+unwitting unwomanly unworldly unworn unworried unworthy unwound unwoven unwrapped unwritten unzip upbeat
+upchuck upcoming upcountry update upfront upgrade upheaval upheld uphill uphold uplifted uplifting
+upload upon upper upright uprising upriver uproar uproot upscale upside upstage upstairs
+upstart upstate upstream upstroke upswing uptake uptight uptown upturned upward upwind uranium
+urban urchin urethane urgency urgent urging urologist urology usable usage useable used
+uselessly user usher usual utensil utility utilize utmost utopia utter vacancy vacant
+vacate vacation vagabond vagrancy vagrantly vaguely vagueness valiant valid valium valley valuables
+value vanilla vanish vanity vanquish vantage vaporizer variable variably varied variety various
+varmint varnish varsity varying vascular vaseline vastly vastness veal vegan veggie vehicular
+velcro velocity velvet vendetta vending vendor veneering vengeful venomous ventricle venture venue
+venus verbalize verbally verbose verdict verify verse version versus vertebrae vertical vertigo
+very vessel vest veteran veto vexingly viability viable vibes vice vicinity victory
+video viewable viewer viewing viewless viewpoint vigorous village villain vindicate vineyard vintage
+violate violation violator violet violin viper viral virtual virtuous virus visa viscosity
+viscous viselike visible visibly vision visiting visitor visor vista vitality vitalize vitally
+vitamins vivacious vividly vividness vixen vocalist vocalize vocally vocation voice voicing void
+volatile volley voltage volumes voter voting voucher vowed vowel voyage wackiness wad
+wafer waffle waged wager wages waggle wagon wake waking walk walmart walnut
+walrus waltz wand wannabe wanted wanting wasabi washable washbasin washboard washbowl washcloth
+washday washed washer washhouse washing washout washroom washstand washtub wasp wasting watch
+water waviness waving wavy whacking whacky wham wharf wheat whenever whiff whimsical
+whinny whiny whisking whoever whole whomever whoopee whooping whoops why wick widely
+widen widget widow width wieldable wielder wife wifi wikipedia wildcard wildcat wilder
+wildfire wildfowl wildland wildlife wildly wildness willed willfully willing willow willpower wilt
+wimp wince wincing wind wing winking winner winnings winter wipe wired wireless
+wiring wiry wisdom wise wish wisplike wispy wistful wizard wobble wobbling wobbly
+wok wolf wolverine womanhood womankind womanless womanlike womanly womb woof wooing wool
+woozy word work worried worrier worrisome worry worsening worshiper worst wound woven
+wow wrangle wrath wreath wreckage wrecker wrecking wrench wriggle wriggly wrinkle wrinkly
+wrist writing written wrongdoer wronged wrongful wrongly wrongness wrought xbox xerox yahoo
+yam yanking yapping yard yarn yeah yearbook yearling yearly yearning yeast yelling
+yelp yen yesterday yiddish yield yin yippee yo-yo yodel yoga yogurt yonder
+yoyo yummy zap zealous zebra zen zeppelin zero zestfully zesty zigzagged zipfile
+zipping zippy zips zit zodiac zombie zone zoning zookeeper zoologist zoology zoom`.split(/\s+/);
+  // One grammar tag per EFF entry, in the same order. No language model or lookup service.
+  // H character, N count noun, M material, P plural, U abstract, A adjective,
+  // D adverb, V transitive verb, I intransitive verb, X quoted word.
+  const tags = `NNAIAUXAANADVDDUHDMAVIAANUIVNUAVMUAMNVVNHUUUVNAUHUHPDUUPMUDUAAUNHVVAAVUXXXXXUUUAUAAUNHMXAUUHIAUA
+DAAUDDXHPUXMNHNMUUUUAVPDXAVNADMDXDDAUXXUHMPDMVDMUUAUANUAUPNADXHAXMMUAXUUANVDDNAAUHAHAUHUNHAHUAUD
+HAUAHPUDUAAHVAUHMUNNVHADUHXANAHHPUNNNPNHDPUAAAAMNUANXDDXDXDDDNHHAIVANNUNIUNNHAVHUHVVUVNUNUDMNAID
+NNADIIHNNAUNUANANNNUXDUVNUUIUAUUIUUVAAPADDXMUVIMVVDUHUANNNAXNAUVVUHHUAINMUNUAUAUADNMUAAAHUANHAAN
+ANHVANAUVUHAVVVNXDANXDNUAAHUNANAHNINUPUANANNINNUNXNUVAUINAMNNMPHHNNDUVANUMANUUANNANNUUANAMMNVNNA
+NAHUNNNNHUNANHNNNHHMHHNNNHNNNNNHHUDPMNUNHUNNPNAANUUNNHNNXUAUUAIUNUDNAMANNMVANMXNAPNANNAUNNPAUNNM
+NAHANAAINAHAUNAANHNNANXVANXNNUAUAAHAAANNNUAHHNPANNUNNPAMANHUHAHUVXNUNUAAAAAHNHUAANUPUHUNAPNUNNNH
+ANAANVNMDUNAUNVDUNPNAAHAHMUNNXVIVUAUHUNXHDNAAHXNNMMNMUHAHNHANUHNNNUMUHNUHNMANNNNHNNNNNNHHUHNDUNH
+UNNHHNNNUPNHHHNMNPNMUMVUUVAAUNNNNNHNUNNNHVANMNHNMAUNXMNNNNNADUNNNNAHINNVHUVMUNMMAANHMDHAUHMAAUHU
+NNHUHUNNXNNVNUNNNNVNNNNMNNNNDHNNNVNNAUAHAAHUUHNNAUMMNDPANHUAUUUVUAHUMNNMAUAAMUPUDUAVUNVANNNUNMHU
+MNUUHHAPNHVMNANUNANAUAAVUNUAAAMNUMAHPHUHHUNNNAHUAHHUUAAAMAHNAAUUNMMUUUVHUANAMUMAVIAHNNNMMUNMNAAV
+NANUHAMNAAAUNAUNNUAXNUVNUUNUUUNNMAANNNVHAHANHUAINANNNVNHUAUPMNMAUNNDAAANMHNANANNNHMHNMNHHVIMHUAN
+UAANMMAMNNINAHIHUAHVNAHUIUAHANIVUUNNHAUUUANDNHNVVVINAHNMUNNANUHAVAUANNHAVMIVMUVAHNNVMHAHAVAAVUIV
+VAAUAAPNAAVHANUUNANHAVVNVHAHNUIADPUUVNAUNINHIANHUAMNMNHMNNANNNNMNAAHHANANVAANNNHPANHUNMNUXANUANN
+HNNAAUDUAUMAMNAHDHUAUNHANNNVUHPAHNADUAAMANAAVUAHADUUMHNXNAAANAHHNHXHNAIANAAADUAPHUNHINNINNNNADUD
+UUNAANANAAHAANANUAANNNANNVANAIAHVAUHNHAUAHINUAANUUAMUANNDIUNAANXMHUAHVPNNAUHNNMNNHNNADANNAIUNMMH
+UIAHPDAAAUNHVNUUAMNUHAHUNUUUMANUHAHAUHUHXHAUAUVAHVVUMNUUAUHAUUAUAUANUVNAUVIAHNUUVHVVNVVDUVAVUUUA
+HHUAUAUAVAVAVUNANVVVVDVVAAVUVHAUHHVUNAAAAUHUVNNUAAAUUUHVUVAAUMVAUAHNVMVAUVVUAVVVAUVVVUVHVAUAVVAV
+AHAANUAUVXUAVANUHNUMVVNVINVUHIUHNADHUHADUAUHAPUNNUNNNPUVUHAANUAVUUAMVNVDANUNHHNUHAUNNMNANAAUNDNU
+UAIVVUUIUVVVUVVUUVVUVVUNVVNVUVVAVUVIVUVAUVVUANVNVUIVUVVVUAUVAVVUNUNXAAAUPADUUADUAHUAAANUNVANUUNN
+NNHUAAUPANHHNNNNNHNNNNNNNHNANNAANHMNIAAHANAUANNAVXMAVAANHDNAAXADAVNXVAANHAAUAAAAHNUMANIINNVNHNXI
+DHNAADHNUHNHNHNNXHAUDUNNNHNNUADUUXUMAUNHHXHNIAAMNUAXHNNNUNANNNNPNUAAHAHAHANADUAAXUDAANUPXMNNHNNN
+HUAHNNNNUNANHAUHHAPAUNUMNNHUAXVAAANUAAAUAHVAUNXHADVAUNHNANAIUADVAPNUINAVNVVNVNVVHNUUVINUAUHPUVAA
+AHHNVAUAHVUMANVVNVNNVIVVVAAAUANANVNNAUAAVUAHAANVAHNVVVAADHUUAAVAHVVVVVVVAAVAAVNVNVNVVNVVNADAVHUN
+NNANNUANUNAVNNUMUAVAANUAUAAUIINAUHMHNUMHNUAVNANHAMNAUMMDPNVHVVHIUAANNXAXVUAAVUIAANVNAUANAAIVXUAU
+AUADVAVUHVPVIMVHANUVUHVNUAAAHVVPAHIAVNAIVVUNHAVUAUAAAUVNAAUVPHVAANMAXNDANNANNANNNNNAUIAAHNAVUANU
+AHAUAUNAIAUUNAUUNADAANNNANAMVAHNAUHVNNMNIAAUHXNUINAUAVNMUNAUAAXXXXNNNNANNNNMMNHVDVAHUAAAHAAAADAX
+AHNNNNNDANAAAPNANNNDAANNHDUVAHUNMHAAMMXAAVHNIVMVHNNUIAHMHAANANMMHMMAPNVUDUMNMHMNNNNMNNNAHNNNNNUA
+MUNAHANHNNNAUNMAANUAAAAPAPVNNUUAAIDHUUMNAAAMAAUUAAAAUXNAHVAUDNNNVNAIXNUADMAAMIAMUDMVAINNDUPNDNNN
+NNNXVUNUAHAUNNNMNINMNNNNMHNUUNMXIAMHHXNUAAUNHHDPUAHUAUNHAMIAAIUNNXNHUNDUANNNAIAAHAPNNNAHANNANNHD
+AUIAAIANUMAANANNINMAHADAAHVAUMNAHMMMAHAHNMXPAHNHUHNNANAAHUAVHHMAAAHHAXUNVAAANAHNUDHMAUNHHDHHHMHM
+NANNIAVMAVNUNMUPNIUMAADDAAAHNXHNUNAANNAMUAHANMMDANHNAAIAAMNHAIHNAADIAADMIMAUHAANNANINNUUAIAHIUAA
+PNHHNAHNAAHUNXHNNMIAPNNNNHNNNNNNNNNNANNNAUMNAHUANVNNNNANNMUAVHNNNNUNNANAADUANNANNAMANHUDUUMAMAAA
+NPIUNHANMNUDUANNNNAHVAUVNNNDUUANNNNNANDMNNANNNNUNNHNNUMNVVDUANUUAMNHANANNNDHMHAMPUHPUHXXUAINNNIA
+IVUHNHAADAVUAMAHAAHANHAUDAHHUHHNAHAXNAIAHVAUNNNAUMMNMNPUAUHVUHMMUMANAUHVDUAVUUUNDNNVHDNANAXUHVNA
+VUAAADAADUVAVVAVAAAAANNVAIUAVAAHVAUUAVANVAAVAIAUAAUMVNNNNAVMAVADNVAHAAUNNUVPNNXMMVHNNNHNHNNMHXUA
+MUNMAANPHHUNDAMNHNUNVNANPANHNHUNUHDUAVVADDANNUAHDAUUVUNMUAUNXNAINNXHNHHNHHNUHVDUHNHUUUNDUNNMNXNM
+NVNNNNNNNVMDUAAPHUHHAHANNHHHNNNXPNHAAMUXAHAAHNPNHAAANNNNANNNHANHNNNHNNNNUANHNAANMAHNNANAMUNAANVM
+NMANDUAHANANAPADINUNNUNVUNXNANAUNMNUPIHUAUHNAMNNHANNANDUNXNNMUPNAUNUMHNAMMMHNVMNNNVHMMAAXANMDAHN
+VADUAAAAANMUAUAAUANNNUNINUIDUUDDUAAAUADUHPUMHMNHNAHAHMMAUVNVUNMAAUHUNHAUAMHHANHAHNNANNVNAVNUNMNN
+XUAUAAAANUHNNXNNAAPUIXMNNNNHAAHMAAMVNAHAUHAAANPAHHNNHAAMAUUAHUNHAMDAUAHVADUNHANUVHMHNAVANNVUMNMN
+ANNHHNUAVHAAHHNUUNUUNANMHNADNHUAANAMAAUNMNINUUDUDMAUUDHAVNNAXNAUVHUUNNANAAHAHUNANAVNANUXMMNNMHAP
+AVIUIAXAVHUHAAHNUAAANDUNAUNUAHMVUAAVUAAHUHANXXAVUNHNUUHUNNAANADUAHUAUHAVHNAADUDUNNMVUAHNAVPHMHHA
+ANNUNUAVNDAVUMHAADXAHNAAPNNVNADUNAUAAPNUVHAMNNUAVMHNNNUANNVAUAAANAUAHAAUAANAVVAAAHUHHVNHNMUHVMIM
+AANPNUAUVHAAANAHAAUAUDXDMXMAUNAAVAUHHMHHVAAAHIDUAHXXUUNVNAUUHVUADANNVAVNUVNNUAVAVANUUUVUAVVVVHPV
+VAPVAVVNNNIAVIVUADVAANVVVUAIUAAHVAVVIAAANVDVVAAUVAVNVVHADNVVVVVVIIVAVVVAUAIAIVIVVVAVVUDUUVVVUVHN
+MUVAMUHMANANUHVAMNANHNUPNANAIAAHPNNNNHUUIIUNAHUNPPPNMMMNNNUNHHPUVHUANHANAMVNNUNNMUHMNIAANDHHUADN
+UHHAUAUUNUMANUHMNAMAAUNUHNHHVUVHMNNNMAAUNUHHAUNUNANMAUAUUNNHNNNVUNNANNNANHUNNUVUNIAADMNIHUUANMAA
+VIAHANUHVMNANXMANUANHUHNAUUAMNUUNVDNHNMMMANMMANHADAUHAUNANHHUNNNNUNANUAUUMAIINNUVNVAAXMMVNNHIANA
+AAUMNAAPUUMDUUMNNMNNHMHNNNNUAVHMAMANNNNAAHAAADHMANNANUAUANIANAIAUAUUUAIAHAHUAHUAUNAUVAHVVUUAAAUA
+AAAUUPAAVVAVVANVUAAHVVVAHAHUUANIAVNAAAAAADAHNIHNANNAAUAVNAADUNAAUUUVIHAHMNAUAHUADPUNUNUANAHUHDAN
+VDUVPNDNHUVPVHHNNHVIAAAAXHANAVAMUHAUHMHDNUVHAHINHVAMIUVHMVVAVAAHHHNHNAHDUUVUNVHHUAADINAAUHNNHUAH
+NUAUINANUHHNHDIAAHIUUAINAAPUVUVDUMIANNUAUINAAUVAIAUNHNAUDAUNNNUNIAAMHNNNNNNUIIANNNUAAHAAUVAPAUHA
+AVHNAMAVVVUANVNVIVVVVAIVVVIVUHUVAIVVAUUVIVVIAUNHUVAVNAHAVIVVVVIVNVVUVANAVANUIVVUVAHUVVANAVANUUIV
+VVAHHVIVVAUUVVUMAAVVPDUNNNHNIAIAVNUVVVVVVIAVVIAAAUHIVVVAADUANVAVMVVVVAINVIUAVVNAUUNHVUAAUANAVHNU
+HADUAVVHANAHVIVVVUVVVAUVANIVVVNIHUVVAVNNVVVVPHAAUAVADVVAVVUVHVVVHVVVVVVVNUHAMAAAAVAAAINUVVINVIVU
+NAVIUVAAHAAVXVVVVVNUUHVVUVUIAVVHUUUAUHUVAUIAVUVAUHAAVINANVVVVVVVINNMPDUAMUAIAUNMAUAANNVUINUAANAN
+IAVMMAHNNNNHAHAVANHUANHNHUAANHAHHINUNAAANUUAUUHAUNAAAMUMNNUNNAUIAIUUAHAAHNIAUIMNUVUAVVNAUDUNVNDU
+MUHAAXHMNMAUMNNMMAVVUUANUVUNNNNNVNAHUNMNMNHAAMXHNUAUAHNHANAMAAVVUUANHNAPHVNVAAAANANNUUUNAAHAUNAN
+DUUAHANNUANMHUHHIANNNNVNNAAHAUHMHAAUPAIAANNNANVHUUNNHHANAVUAVHNUIAAUAUUNNADUNAUNMVANAADAUAHUMAUN
+UUAAUHVHHUAVDAMUANUUVUUMHAVUNMPUNIUNAXAXUANADUUNANADUAAMNAUMNNNUAVNANDUNNNHNNNNVMMNHAAAIININUAAN
+NAUXIHUUNUMNVAUNDUPAHIVUNNNHUHAHNNNAXMNUDIAHNHIAMPIAUIIAVVVAAAHMNUVAANAMMMUANMMDNAAVDAUHUAAAAHAI
+NHNHUAUAXAXAAADUUIAHUIANHNANIXHPUANAANUDUHAUAAHANNNHNNXNDNAHUUPAVVMUUAAMVMNAIMNXAANAANNAAADUAUNN
+INNANAADANAAMHNIMAADUNANUUIDIVHANMAAUUAIAVNAHUDUNAAINIAIINAAINUHHIIANVNHNANNNNNNUAHNNNNAVMIDUIHN
+HMNNAAPNHNIUIVHUAHUAVNAHHXANAMANNANHANAUPAAAAINAUVUNAIUANUPAHNAHNDANNNAPAANAHUAAHNUXIMNNNANIHNNA
+ANNININNVMXHUIHAANIUHNAIHIAAUVNNNMNUAIAAAAUUAHUINNXNUAMUMHHAAAHMAAANHAVANAANNUNNUUNAAPAADAMHAAUH
+HANUNNNAUVAUNMNIDUVAUNMVPNNDAHAAANVINMHVNINMMUAXHNNNAUANUNAUNANANHUVHANADHVAUMNHNNNUAMUIAAAIUVAI
+UNXNNDHXNMIVAIAMAAMAHANUAMAIANXAHANUDAUDHANAAAVAUNNNNNVNANVAHNANAINNIAVUMAMNUNDUVNNNNANXUANPHUIN
+IUMVUADNHMMMMIAMAANMHANHHNVMHNUUAUDUUUNHUAANVUUAIHVNUIAHMHVUAHNUINHUNIIMIIXIADUAHUNMHAVINVIXIIXA
+XNUANNNUUPUUAMNNMHNPNMNUUVUANAAPAAHUNAVUMNANNUHUNANUNAAANMUPHNMMMMDUUNUUUAAIUNVNVXINPXUUUIANNXNH
+INUAANNNIDNUADAAXXNNXXIMVAUXIANANNNNHUINAXXUXNNANUPAHVDUNHHNMNIAUMNMIAAIAMHMMANAHAAAANUNNUNUUUMU
+ANNHUAVVIIMVNNNAHUPMUVUNUUNUNINHIAUNUIUUNHNHNNPUDUIHAANNANPXNUNMUNNNAUAAUNNAPUANPHNUNNVPAHAAAUIA
+AAUXIUNIANNNNNAMHUNHNHNNVMIPXAXHDVUNMMPIAANAAIXHUHNANXANHAXAAAAAAAAAAAAVAVAAAAAVAAAAVAAVAVAAAAVA
+AVAAAAVHVVVAAAAAAAVAAVAVVVAAAAAAAAAAAAANVVHAAVDVHAVHVAANVVVNXUUMXNAAAAUAAIAAAAVUDAAAAAAAAAAAAAAA
+VAAAAAAAAAAVAAVAAAAAVAAAAADAAAAAAAAVAAVHNAHADVAAVAANDAUANANDAAAAAAVAAAVXAAAAAAAAAAHAUAAAADAAAAAA
+AUAAAAAAAAAAAAAVAAAAVAAAAAAAAAAAAAAVAAXAAAAAAAAAAUAAAAAAAVAAAVAAAAAAAVAAAAAAVAAAVAAAVAAAAAAVAAAA
+AAAAAAAAAVAAAAADAAAAAAAAAAAVAVXAAAAAAAAAAAAUAVUAAAAAAAUAAAAAAAAAVAAAAAVAAAAAAAAAAAVAIAANANXAAVAA
+VXXAUAUVAUVDHAANUUAAADDMAHMUAUHUAUAADHHANUVANVUAVUHUDDUAAMNPUMIUVUNADAUXHMUAAMDUMHNAMUMUUHMAANUN
+XVDAUVNNXPAUXNNHVDUAPUUUNAHUANANHVNAVUHNNHAAANNUAAADUAHNNUVDPADUHHIDUUUNAIUPHUNANUUNNNXUPVNIAIXN
+HINHAAMANNNNUANNUNNNNHANMUAAUAXNMXUAIAUXXXXAXXNDVNHUAHHXXNHANPMMDUADANUIHIAMNAHPUVAAMAUAUAAAHIAA
+NHHUUAAANIUMANUAHAUAHANAXVUNMHANIANANUAHAADUAXNXNAANMXNHAUMUIMXXIXXNIUMDNAVAHXNNDAANAAPNNHNUHHUI`.replace(/\s/g, "");
+  const roles = new Map(list.map((word, i) => [word, tags[i]]));
+  const valid = /^[HNMPUADVIX]{7776}$/.test(tags) && list.length === 7776 && new Set(list).size === list.length &&
+    list.every(w => /^[a-z]+(-[a-z]+)?$/.test(w));
+
+  // Keep an equal number of possible input values for every result.
+  function randomIndex(size) {
+    const sample = new Uint16Array(1);
+    const limit = Math.floor(65536 / size) * size;
+    do { window.crypto.getRandomValues(sample); } while (sample[0] >= limit);
+    return sample[0] % size;
+  }
+
+  let personal = null;
+  let words = [], digit = "", revealed = null;
+  let revision = 0, timer;
+  const sceneCount = 5;
+  let scene = 0, clues = false;
+
+  // Built-in Roman Hindi and English lists. No translation service is needed.
+  const places = `Delhi Agra Jaipur Udaipur Jodhpur Jaisalmer Bikaner Ajmer Pushkar Kota Alwar Chittorgarh Bharatpur Ranthambore Bundi Kumbhalgarh
+  Kinnaur Shimla Manali Kullu Dharamshala Dalhousie Kasol Kasauli Spiti Chamba Kufri Solan Mandi Palampur Narkanda Bir
+  Dehradun Mussoorie Nainital Rishikesh Haridwar Kedarnath Badrinath Gangotri Yamunotri Auli Almora Ranikhet Lansdowne Mukteshwar Uttarkashi Chopta
+  Srinagar Gulmarg Pahalgam Sonamarg Jammu Katra Leh Ladakh Nubra Kargil Amritsar Chandigarh Ludhiana Patiala Jalandhar Pathankot
+  Lucknow Kanpur Varanasi Prayagraj Ayodhya Mathura Vrindavan Sarnath Patna Gaya Nalanda Ranchi Bodhgaya Rajgir Gorakhpur Noida
+  Mumbai Pune Nashik Nagpur Lonavala Panchgani Shirdi Goa Panaji Ahmedabad Surat Vadodara Kutch Dwarka Somnath Rajkot
+  Kolkata Darjeeling Siliguri Gangtok Guwahati Shillong Tawang Kaziranga Puri Konark Bhubaneswar Bhopal Indore Ujjain Gwalior Khajuraho
+  Bengaluru Mysuru Hampi Coorg Mangaluru Hyderabad Chennai Madurai Ooty Kodaikanal Kanyakumari Kochi Munnar Alleppey Varkala Tirupati`.split(/\s+/);
+  const hindi = `haathi ghoda sher cheeta bhalu bandar lomdi khargosh hiran oont tendua gilhari billi bakri gaay bhains
+  tota maina kabootar kauwa chidiya mor hans bulbul baaz cheel machhli kachhua titli madhumakkhi girgit jugnu
+  aam kela seb santra amrood angoor anar papita tarbooz kharbooja nimbu nariyal ananas jamun naashpati chikoo
+  roti paratha poori dosa samosa kachori pakora idli jalebi laddoo barfi peda rasgulla gulabjamun papad dhokla
+  sadak gali pul patri naav jahaaz gaadi patang riksha tanga chhatri railgaadi dukaan chauraha surang pahiya
+  khidki darwaza deewar chhat daraz kursi mez palang takiya kambal chadar almaari aaina pankha ghadi taala
+  chamach katori thaali gilaas botal ketli chhalni belan tawa kadhai chaaku lota matka surahi balti tokri
+  pahaad nadi jheel jharna samundar jangal ped patta phool baadal taara chaand suraj registan ghaati taapu`.split(/\s+/);
+  const familiar = `camera balloon radio phone watch torch clock laptop charger battery speaker drone cable remote tablet fan
+  train bus car bike scooter truck taxi jeep van auto boat ship plane cart cycle tractor
+  bag purse wallet ticket map passport coin key lock bottle box basket rope umbrella helmet cap
+  apple mango banana orange lemon melon grape pear peach plum berry cherry carrot onion potato tomato
+  cup plate spoon fork bowl glass jar pan kettle mug pot tray knife straw flask jug
+  dog cat cow bull goat sheep camel horse elephant monkey parrot crow pigeon duck hen rabbit
+  house shop hotel temple fort bridge tower gate bench chair table tent hut cabin station school
+  kite drum bell flute guitar doll ball bat book pen pencil lamp mirror comb towel shoe`.split(/\s+/);
+  const shortList = list.filter(w => /^[a-z]{3,5}$/.test(w));
+  const nouns = [...new Set([...familiar,...list.filter(w => /^[a-z]+$/.test(w) && ["N","H"].includes(roles.get(w)))])];
+  const mixValid = [places, hindi, familiar].every(entries => entries.length === 128 &&
+    new Set(entries).size === 128 && entries.every(w => /^[a-z]+$/i.test(w)));
+  let combinations = 1n, separatorChosen = false;
+  const mixed = () => $("hinglish").getAttribute("aria-pressed") === "true";
+  const easy = () => $("preset").value === "easy";
+  const presets = () => ({easy:3, standard:mixed() ? 8 : 6, strong:mixed() ? 10 : 8});
+
+  const names = `Aamir Aarav Aayush Abhay Abhinav Abir Adil Aditya Advait Ajay Akash Akhil Akshay Aman Amar Amit
+Amol Anand Anil Ankit Ankur Anmol Anoop Anuj Arjun Arif Armaan Arnav Arun Asif Ashish Ashok
+Atul Avinash Ajit Aziz Viren Bala Baldev Bharat Akhter Bhavesh Bhanu Bimal Bhuvan Bhavin Bipin Biren
+Chandan Charan Chetan Chirag Cyrus Danish Darshan Deepak Dev Deven Dhanraj Dhruv Dilip Dinesh Divyesh Durgesh
+Ehsan Faiz Farhan Feroz Gagan Ganesh Gaurav Gautam Girish Gopal Govind Gulzar Hardik Hari Harish Harsh
+Hasan Hemant Hitesh Husain Imran Inder Irfan Ishaan Jagan Jai Jatin Javed Jeet John Joseph Kabir
+Kamal Karan Karim Karthik Kashif Kailash Kedar Keshav Ketan Khalid Kiran Kishan Kishore Krish Kunal Kushal
+Lalit Laxman Lokesh Madhav Mahesh Manan Manav Manoj Manish Manu Mayank Milan Mohan Mohit Mukesh Murali
+Nakul Naman Naren Naresh Navin Neel Neeraj Nikhil Nilesh Nitin Nishant Noman Omkar Pankaj Parag Param
+Paras Parth Pavan Piyush Prakash Pranav Pratap Prem Prithvi Puneet Rahul Raj Rajat Rajesh Rajiv Rakesh
+Ram Raman Ramesh Ranjit Ravi Rishi Rohan Rohit Ronit Roshan Rudra Sachin Sahil Sameer Sanjay Saurav
+Sagar Salim Salman Samarth Sandeep Sanjeev Santosh Saroj Satish Shankar Sharan Sharad Shaan Shashi Shiv Shyam
+Soham Sonu Sudhir Sujit Sumit Sunil Suraj Suresh Tarun Tushar Uday Umesh Varun Vijay Vikas Vikram
+Vinay Vinod Viraj Vishal Vivek Yash Yusuf Zaid Zubin Abhijit Amrit Arvind Balraj Devraj Gurdeep Harjit
+Jagjit Jasbir Kuldeep Gurmeet Manjit Navjot Ranjan Satnam Simar Tanmay Anant Arup Pradeep Debojit Subhash Joy
+Kannan Mani Muthu Nandan Prabhu Rajan Raju Raghu Ranga Satya Selvam Surya Tejas Venu Vishnu Yuvraj
+Aarti Aastha Aditi Aisha Akhila Alia Alka Amala Amrita Ananya Anjali Anu Anusha Aparna Archana Asha
+Asmita Avani Ayushi Barkha Basanti Ritika Bela Bhakti Bhavna Bhumika Bina Bindu Chanda Charu Chhavi Chitra
+Damini Deepa Deepti Devika Disha Divya Durga Esha Fatima Fiza Gayatri Geeta Gauri Girija Gomti Grishma
+Harini Hema Hina Indira Ipsita Jaya Jhanvi Juhi Jyoti Kajal Kamala Kanika Kavita Khushi Kirti Komal
+Kriti Kusum Lata Lavanya Leela Lekha Laxmi Madhu Madhuri Mala Malini Mamta Manasi Maya Meera Megha
+Mitali Misha Mohini Monika Naina Nandini Natasha Navya Neha Nidhi Nikita Nisha Nita Noor Nutan Padma
+Pallavi Pari Parul Payal Pooja Prachi Pragya Preeti Priya Radha Ragini Rakhi Radhika Rani Rashmi Reema
+Rekha Renu Reva Richa Rina Ritu Roshni Rupa Saba Sakshi Salma Sana Sandhya Sapna Sara Seema
+Shikha Shreya Shruti Simran Sneha Sonia Sonal Sonali Suman Sunita Swati Tara Tina Uma Urmila Varsha
+Vani Vasudha Veena Vidya Vimla Vrinda Yami Yasmin Zara Zeenat Aafreen Amina Anam Asma Farah Khadija
+Mahima Maryam Nargis Nazia Rukhsar Sadia Saima Shabana Shazia Tabu Tamanna Huma Muskan Ruhi Farida Zeba
+Gurleen Jasmeet Harleen Mahi Mandeep Meher Navneet Nimrat Mona Rajni Ravina Riya Roop Simi Tanvi Trisha
+Ankita Arpita Basabi Bipasha Bani Chandni Dola Diya Ila Jayanti Jhuma Konkona Madhabi Moumita Sujata Tuli
+Ramya Ambika Bhavya Chaitra Dhanya Ganga Kavya Indu Meena Nithya Pavitra Padmini Revathi Shobha Sreeja Yamuna
+Andrea Anita Anna Agnes Anya Daisy Diana Esther Grace Irene Jane Maria Annie Rachel Rita Susan
+Aarohi Anika Nupur Babita Chaya Dimple Ekta Garima Janki Kalyani Karuna Manju Neetu Poonam Shilpa Vandana`.split(/\s+/);
+  const menu = `Chai Coffee Lassi Chaas NimbuPani Jaljeera Thandai AamPanna Kahwa BadamMilk RoseMilk Kanji Solkadhi MasalaChai GreenTea Aamras
+Espresso Latte Mocha Cappuccino IcedTea Cocoa Soda Cola Lemonade Smoothie Milkshake Mojito Punch Falooda Sharbat Juice
+Dosa Idli Vada Uttapam Upma Pongal Appam Puttu Sambar Rasam Pesarattu Bonda Appe Idiyappam RavaIdli MasalaDosa
+Naan Roti Paratha Kulcha Bhatura Puri Thepla Bhakri Sheermal RumaliRoti MissiRoti AlooParatha GarlicNaan BajraRoti ButterNaan Luchi
+Samosa Pakora Dhokla Khandvi Fafda Mathri Khakhra Chakli Kachori BatataVada Cutlet Poha Bhurji Omelette BunMaska CornChaat
+Chaat PapdiChaat PaniPuri DahiPuri BhelPuri SevPuri AlooTikki DahiVada SamosaPav PavBhaji VadaPav MisalPav Dabeli KathiRoll CholeBhature ChanaChaat
+Rajma Chole Dal DalMakhani DalFry DalTadka Kadhi AlooGobi AlooMatar MatarPaneer PalakPaneer KadaiPaneer ShahiPaneer PaneerBhurji DumAloo MalaiKofta
+Bhindi AlooPalak Saag Undhiyu Avial VegKorma Amti DalBaati KadhiPakora Bharta AlooJeera PaneerTikka HaraKebab DahiKebab SoyaChaap VegStew
+Kebab ChickenTikka Keema Korma EggCurry FishFry FishCurry PrawnCurry RoganJosh Nihari Haleem SeekhKebab ChickenFry ButterChicken MuttonCurry ChickenStew
+Rice Biryani Pulao Khichdi JeeraRice LemonRice CurdRice FriedRice GheeRice TomatoRice RajmaRice DalRice CoconutRice VegBiryani EggBiryani BisiBeleBath
+Pizza Burger Fries Wrap Sandwich Toast HotDog Nachos Taco Burrito Popcorn Nuggets HashBrown GarlicBread CheeseToast BakedBeans
+Pasta Penne Lasagna Ravioli Risotto Gnocchi Salad Soup Hummus Falafel Shawarma Pita Steak FishTaco Pie Quiche
+Momos Noodles Ramen Sushi DimSum SpringRoll Manchurian ChowMein ChilliPaneer ChilliChicken Wonton PadThai ThaiCurry Bao Satay Tofu
+Jalebi Ladoo Barfi Kheer Halwa Kulfi Rabri Rasmalai Rasgulla GulabJamun Peda Modak Malpua Imarti Sandesh Shrikhand
+MysorePak KajuKatli Kalakand Ghevar Phirni Payasam Basundi PuranPoli Balushahi SoanPapdi GajarHalwa ChamCham MishtiDoi Gujiya Gajak Petha
+Cake Brownie Muffin Cookie Waffle Pancake Donut Pudding IceCream Sundae Custard FruitSalad Mousse Cheesecake Cupcake Pastry`.split(/\s+/);
+  const descriptors = `Blue Lucky Pink Green Royal Happy Old Wild Silver Cozy Golden Little Sunny Magic First Red
+White Black Yellow Purple Coral Violet Amber Ivory Ruby Lavish Indigo Lime Brown Pearl Azure Teal
+Rosy Bronze Crimson Lilac Rustic Copper Maroon Turquoise Aqua Navy Scarlet Jade Emerald Olive Indie Silken
+Bright Shiny Glossy Sparkly Shimmering Vivid Glowing Radiant Glorious Luminous Brilliant Gleaming Glittering Sparkling Dazzling Rainbow
+Tiny Small Big Grand Tall Great Mini Giant Mighty High Wide Long Deep Round Twin Double
+Kind Nice Merry Jolly Cheerful Friendly Sweet Dear Lovely Cute Gentle Joyful Calm Quiet Peaceful Warm
+Soft Cool Breezy Windy Rainy Misty Snowy Cloudy Starry Moonlit Sunlit Dewy Frosty Icy Balmy Airy
+Fresh Crisp Tasty Yummy Spicy Tangy Juicy Crunchy Milky Creamy Fragrant Floral Herbal Minty Fizzy Zesty
+New Next Last Prime Early Late Daily Timeless Classic Modern Retro Vintage Ancient Urban Rural Local
+North South East West Northern Southern Eastern Western Central Coastal Tropical Alpine Island Mountain Desert Valley
+Free Fast Swift Flying Floating Soaring Sailing Rolling Running Dancing Singing Smiling Laughing Dreaming Rising Blooming
+Hidden Secret Open Lunar Mystic Cosmic Dreamy Graceful Epic Solar Fancy Plush Silky Velvet Regal Majestic
+Smart Clever Bold Brave Proud Noble True Honest Pure Simple Loyal Humble Wise Fine Neat Witty
+Fun Playful Funky Groovy Jazzy Lively Bouncy Peppy Snappy Trendy Cheery Chirpy Smiley Pretty Charming Stylish
+Special Unique Elegant Rich Splendid Superb Perfect Super Best Good Better Top Famous Popular Premium Rare
+Spring Summer Autumn Winter Morning Evening Midnight Twilight Sunday Friday Weekend Daytime Nightly Forever Endless Evergreen`.split(/\s+/);
+  const stays = "Inn Hotel Lodge Villa Resort Fort Palace Camp House Manor Studio Retreat Suites Plaza Castle Hall".split(" ");
+  const cafes = "Cafe Dhaba Diner Bistro Kitchen Canteen Restaurant Hotel Lounge Corner Grill Shack Eatery Palace Club Haveli".split(" ");
+  const icons = `Moon Star Rose Bay Lake Palace Kite Horse House Cloud Sun Planet Comet Sky Dawn Dusk
+Mars Saturn Venus Rocket Orbit Galaxy Beam Halo Nova Cosmos Horizon Eclipse Meteor Sunrise Sunset Light
+Dew Rain Breeze Snow Raindrop Cascade Mist Drizzle Wind Wave Tide Lagoon River Sea Ocean Beach
+Cove Shore Coast Isle Harbor Sail Anchor Boat Ship Yacht Lighthouse Marina Shell Reef Dolphin Whale
+Brook Creek Pond Stream Falls Fountain Waterfall Oasis Pool Pebble Sand Stone Rock Dune Cave Peak
+Hill Ridge Summit Trail Path Forest Grove Woods Garden Park Meadow Field Farm Ranch Vineyard Orchard
+Tree Palm Pine Oak Maple Willow Cedar Birch Banyan Neem Teak Cypress Bamboo Fern Moss Leaf
+Bloom Blossom Flower Petal Bud Daisy Lily Lotus Tulip Orchid Poppy Iris Jasmine Dahlia Lavender Marigold
+Mango Apple Banana Peach Pear Grape Cherry Lemon Orange Plum Berry Melon Guava Kiwi Fig Coconut
+Pineapple Apricot Papaya Lychee Date Almond Walnut Peanut Cashew Pecan Pistachio Cocoa Vanilla Choco Coffee Tea
+Honey Sugar Cream Milk Butter Toffee Caramel Fudge Candy Syrup Jelly Jam Spice Salt Pepper Ginger
+Mint Basil Chilli Clove Cinnamon Nutmeg Saffron Sesame Bean Sprout Corn Wheat Rice Oat Grain Seed
+Bread Toast Bun Bagel Roll Biscuit Cookie Wafer Cake Muffin Donut Pie Tart Waffle Pancake Brownie
+Pasta Pizza Noodle Cheese Sandwich Fries Wrap Salad Soup Curry Dosa Idli Samosa Chaat Kulfi Lassi
+Cup Mug Kettle Pot Spoon Fork Plate Bowl Tray Saucer Glass Bottle Jar Basket Box Bell
+Brew Roast Latte Mocha Espresso Chai Shake Smoothie Soda Juice Sip Bite Scoop Swirl Slice Snack
+Lion Tiger Leopard Panther Cheetah Elephant Rhino Zebra Giraffe Deer Stag Camel Panda Bear Monkey Fox
+Kitten Puppy Cat Dog Rabbit Bunny Sheep Lamb Goat Cow Pony Foal Fawn Cub Pup Kitty
+Otter Squirrel Koala Kangaroo Chipmunk Beaver Seal Penguin Turtle Fish Crab Lobster Oyster Starfish Seahorse Swan
+Peacock Parrot Pigeon Dove Sparrow Robin Crow Raven Owl Eagle Hawk Falcon Crane Duck Goose Finch
+Bulbul Macaw Toucan Hen Rooster Pelican Flamingo Heron Stork Kingfisher Bee Butterfly Dragonfly Ladybug Firefly Cricket
+Nest Feather Wing Tail Paw Badge Pet Fin Spot Stripe Dot Ring Circle Square Heart Crown
+King Queen Prince Princess Knight Fairy Angel Mermaid Genie Wizard Hero Rider Sailor Pilot Captain Chef
+Friend Buddy Mate Artist Muse Family Story Tale Page Book Pen Ink Pencil Note Letter Card
+Song Dance Beat Rhythm Tune Music Jazz Blues Pop Melody Guitar Piano Drum Flute Violin Harp
+Art Paint Sketch Brush Frame Canvas Colour Paper Craft Clay Silk Wool Thread Quilt Cushion Pillow
+Home Cottage Cabin Hut Villa Castle Tower Fort Court Gate Door Window Roof Porch Room Hall
+Inn Lodge Plaza Manor Studio Club Corner Lane Road Street Bridge Station City Town Village Port
+Market Bakery Shop Store Lounge Terrace Patio Balcony Deck Yard Tent Camp Haven Retreat Hideout Nook
+Wheel Cycle Bike Train Bus Car Balloon Plane Jet Glider Saddle Swing Slide Toy Doll Teddy
+Lamp Lantern Candle Spark Flame Mirror Clock Watch Compass Key Gem Jewel Knot Flag Ribbon Bow
+Dream Wish Hope Joy Smile Laugh Hug Charm Luck Peace Treasure Wonder Bliss Delight Cheer Sparkle`.split(/\s+/).filter(w => !stays.includes(w) && !cafes.includes(w));
+  const dates = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ").flatMap((m,i) =>
+    Array.from({length:[31,28,31,30,31,30,31,31,30,31,30,31][i]}, (_,d) => (d+1) + m));
+  const times = Array.from({length:840}, (_,i) => {
+    const hour = 8 + Math.floor(i / 60);
+    return (hour % 12 || 12) + ":" + String(i%60).padStart(2,"0") + (hour < 12 ? "am" : "pm");
+  });
+  const sentenceValid = [names,menu,descriptors,icons,stays,cafes,dates,times].every(pool =>
+    pool.length > 0 && new Set(pool.map(w => w.toLowerCase())).size === pool.length) &&
+    [descriptors,icons,stays,cafes].every(pool => pool.every(w => /^[A-Z][a-z]+$/.test(w)));
+  let connectors = new Set();
+  function sentenceMode() {
+    return mixed() && ["standard", "strong"].includes($("preset").value);
+  }
+
+  function buildSentence(strong) {
+    const tokens = [];
+    const links = new Set();
+    let count = 1n;
+    function draw(pool) {
+      count *= BigInt(pool.length);
+      return pool[randomIndex(pool.length)];
+    }
+    function literal(...items) {
+      for (const item of items) {
+        links.add(tokens.length);
+        tokens.push(item);
+      }
+    }
+    function group(pool, size) {
+      const available = pool.slice();
+      return Array.from({length: size}, () => {
+        const choice = draw(available);
+        available.splice(available.indexOf(choice), 1);
+        return choice;
+      });
+    }
+    function venue(types, exclude = "") {
+      // Title-case parts make each concatenation unambiguous. Don't repeat a venue type.
+      return draw(descriptors) + draw(icons) + draw(types.filter(t => t !== exclude));
+    }
+    const trip = $("theme").value === "trip";
+    const [first, second, third] = group(names, strong ? 3 : 2);
+    if (trip) literal("Mujhe");
+    tokens.push(draw(dates));
+    literal("ko");
+    if (strong) {
+      tokens.push(draw(times));
+      literal("par");
+    }
+    tokens.push(first);
+    if (strong) tokens.push(second);
+    literal("aur");
+    tokens.push(strong ? third : second);
+    if (trip) {
+      const [from, to] = group(places, 2);
+      literal("ke", "saath");
+      tokens.push(from);
+      literal("ke");
+      const start = venue(stays);
+      const type = start.match(/[A-Z][a-z]+$/)[0];
+      tokens.push(start);
+      literal("se");
+      tokens.push(to);
+      literal("ke");
+      tokens.push(venue(stays, type));
+      literal("jana", "hai");
+    } else {
+      literal("ne");
+      tokens.push(draw(places));
+      literal("mein");
+      tokens.push(venue(cafes));
+      literal("se");
+      const [a, b, c] = group(menu, 3);
+      tokens.push(a, b);
+      literal("aur");
+      tokens.push(c);
+      literal("order", "kiye");
+    }
+    return {tokens, links, count};
+  }
+
+  function sentenceStory() {
+    const trip = $("theme").value === "trip";
+    const tripImages = [
+      ["Calendar pe ek date circle ki. Uske neeche likha tha", "Dono jagahon ko map par ek laal line se jod diya."],
+      ["Suitcase kholte hi ek note mila", "Note ke saath dono hotels ki keys bhi thi."],
+      ["Station par loudspeaker se meri hi awaaz aayi", "Screen par dono shehron ke naam chamakne lage."],
+      ["Travel diary ke pehle page par likha tha", "Page palta toh raaste ki tasveer dikh gayi."],
+      ["Sapne mein taxi driver se kaha", "Driver ne dono hotels ke beech ek shortcut dikha diya."]
+    ];
+    const mealImages = [
+      ["Fridge par ek bill laga tha", "Bill par teeno cheezon ki chhoti si drawing thi."],
+      ["Group chat mein ek photo aayi. Caption tha", "Pehle chehre yaad karo, phir table par rakhi teen cheezein."],
+      ["Kitchen ki deewar par likha tha", "Teeno orders ek saath hawa mein udne lage."],
+      ["Purani diary mein ek receipt mili", "Receipt par sabke autograph the."],
+      ["Ek waiter ne mic par announce kiya", "Menu ki teen tasveerein ek saath chamak uthi."]
+    ];
+    const [before, after] = (trip ? tripImages : mealImages)[scene];
+    return before + " “" + words.map(() => "@").join(" ") + ".” " + after +
+      ($("digit").checked ? " Mera lucky number tha $." : "");
+  }
+
+  function updatePreferences() {
+    const sentence = sentenceMode();
+    $("themeField").hidden = !sentence;
+    $("strengthLabel").textContent = sentence ? "Possible sentences" : "Possible passwords";
+    $("phrase").classList.toggle("sentence", sentence);
+    $("storyText").classList.toggle("sentence", sentence);
+    $("extraTitle").textContent = mixed() ? "Add to my line" : "Extra words";
+    $("capsField").hidden = sentence && !personal?.prefix.length;
+  }
+
+  function poolsFor(count) {
+    if (count === 0) return [];
+    if (!mixed()) return Array(count).fill(easy() ? shortList : list);
+    if (easy()) return [places, hindi, familiar];
+    return Array.from({length: count}, (_, i) => i === 0 ? places : [1, 4, 8].includes(i) ? hindi : nouns);
+  }
+
+  // A Hinglish pattern is different from an exact count, even when it is
+  // built from the same number of random choices. Keep every number selectable.
+  let recentPattern = "standard";
+  function countValue(value = $("count").value) {
+    return value === "auto" ? presets()[recentPattern] : Number(value);
+  }
+  function syncCount(next, custom) {
+    const select = $("count");
+    const allowZero = personal?.mode === "full";
+    if (mixed() && next === "auto") $("preset").value = recentPattern;
+    else if (Number(next) === 0 && !allowZero) {
+      next = presets().standard;
+      $("preset").value = "standard";
+    } else if (custom && String(next) !== select.value) {
+      $("preset").value = "custom";
+    }
+
+    const zero = select.querySelector('option[value="0"]');
+    if (allowZero && !zero) select.prepend(new Option("None", "0"));
+    if (!allowZero && zero) zero.remove();
+    if (mixed() && $("preset").value !== "custom") recentPattern = $("preset").value;
+    for (const field of [select, $("extra")]) {
+      let option = field.querySelector('option[value="auto"]');
+      if (!mixed()) { option?.remove(); continue; }
+      if (!option) {
+        option = new Option("Auto", "auto");
+        field.prepend(option);
+      }
+      if (field === $("extra")) {
+        option.textContent = {easy:"Auto · 3 + links", standard:"Auto · Balanced", strong:"Auto · Stronger"}[recentPattern];
+      }
+    }
+    select.value = mixed() && $("preset").value !== "custom" ? "auto" : String(next);
+  }
+
+  function setLanguage(value) {
+    const useMix = value === "hinglish";
+    if (mixed() === useMix) return;
+    $("hinglish").setAttribute("aria-pressed", String(useMix));
+    $("english").setAttribute("aria-pressed", String(!useMix));
+    if (!separatorChosen && personal?.mode !== "full") $("sep").value = useMix ? "_" : " ";
+    const count = presets()[$("preset").value];
+    syncCount(count ?? $("count").value, false);
+    generate();
+  }
+
+  function mixStory() {
+    if (sentenceMode()) return sentenceStory();
+    // Easy Hinglish includes two fixed connecting words, each with its own practice gap.
+    const simple = [
+      "Kal raat sapne mein @ @ @ @ @ dono hawa mein ud rahe the!",
+      "Meri travel diary mein likha tha, “@ @ @ @ @ dono gayab hain!”",
+      "Train ki khidki se maine dekha ki @ @ @ @ @ race laga rahe the.",
+      "Breaking news! @ @ @ @ @ ki selfie viral ho gayi.",
+      "Film ka naam tha “@ @ @ @ @”. Sabse pehle mera naam aaya!"
+    ];
+    const openers = [
+      "Mujhe @ jana hai. Wahan @ ke paas ek @ chhupa hai.",
+      "Kal @ mein maine ek @ ki photo li. Photo mein ek @ bhi tha!",
+      "Meri train @ pahunchi. Platform par @ ke peeche ek @ dikha.",
+      "Aaj @ ke bazaar mein @ ke saath ek @ free mila!",
+      "Sapne mein @ ka raasta yaad nahi aaya. Ek @ ne mujhe @ ka sketch dikhaya."
+    ];
+    const extra = [
+      " Phir hawa mein ek @ dikha.",
+      " Neeche @ ki photo thi.",
+      " Photo se ek @ bahar aaya.",
+      " Usne @ ka mask pehna tha.",
+      " Maine usko ek @ diya.",
+      " Badle mein mujhe @ ka sticker mila.",
+      " Sticker ke neeche ek @ tha!"
+    ];
+    const body = easy() ? simple[scene] : openers[scene] + extra.slice(0, words.length - 3).join("");
+    return body + ($("digit").checked ? " Mera lucky number tha $." : "");
+  }
+
+  function storyWithLines(prefixSize) {
+    const slots = Array(prefixSize).fill("@").join(" ");
+    const holders = mixed() ? ["Meri diary", "Mere ticket", "Mere card", "Mere map", "Menu"] :
+      ["My diary", "My ticket", "My invitation", "My map", "My menu"];
+    const intro = !prefixSize ? "" : mixed()
+      ? holders[scene] + " par likha hai “" + slots + ".” "
+      : holders[scene] + " reads “" + slots + ".” ";
+    if (!words.length) return intro + ($("digit").checked ? (mixed() ? "Mera lucky number tha $." : "My lucky number is $.") : "");
+    return intro + (mixed() ? mixStory() : composeStory());
+  }
+
+  function updateStrength(parts) {
+    const solo = !!parts.length && !words.length;
+    const empty = !parts.length;
+    const total = combinations * ($("digit").checked ? 10n : 1n);
+    const bits = Math.log2(Number(total));
+    $("bits").textContent = empty ? "Ready" : solo && !$("digit").checked ? "No randomness" : bits.toFixed(1) + " bits";
+    $("space").hidden = empty;
+    $("randomUnit").hidden = solo && !$("digit").checked;
+    const number = $("possibilities");
+    number.replaceChildren();
+    if (!empty) {
+      // Allow long numbers to wrap only between complete thousands groups.
+      const groups = total.toLocaleString("en-US").split(",");
+      groups.forEach((group, index) => {
+        if (index) number.append(",", document.createElement("wbr"));
+        number.append(group);
+      });
+    }
+    const strong = combinations >= 7776n ** 6n;
+    $("strength").hidden = empty;
+    $("strength").classList.toggle("caution", !strong);
+    $("rating").textContent = strong ? "Strong" : solo ? "Personal line" : "Easier to guess";
+    $("shortNote").hidden = empty || strong;
+    $("shortNote").textContent = solo ? "Your line has no random words. Add words for a stronger password."
+      : easy() && mixed() ? "Only three words are random. Choose Balanced or Stronger for important accounts."
+      : "For important accounts, choose Balanced or Stronger.";
+    $("rollLabel").textContent = solo ? "Add words" : empty ? "Generate password" : "Generate another";
+    updatePreferences();
+    $("modeHint").hidden = false;
+    const theme = $("theme").value === "meal" ? "café order" : "travel sentence";
+    const patternName = recentPattern === "easy" ? "linking words" : "a " + theme;
+    const prefix = personal?.prefix.length || 0;
+    $("modeHint").textContent = solo ? "Your line only. Choose a number to add random words."
+      : !words.length ? "Choose how many random words to include."
+      : mixed() && easy() ? "3 random words plus “mein” and “aur”. Pick 3 for just the words."
+      : sentenceMode() ? words.length + "-word " + theme + ". Choose 3–10 for random words."
+      : mixed() ? words.length + " random words. Use Auto for " + patternName + "."
+      : easy() ? "3 short words, up to 5 letters each."
+      : words.length + " random English words.";
+    if (prefix && !solo) $("modeHint").textContent += " Your lines add " + prefix + (prefix === 1 ? " word." : " words.");
+  }
+
+  function composeStory() {
+    // Each @ represents one word in the original order. $ is the optional final digit.
+    // The story engine reads the selected words and never edits or reselects them.
+    let position = 0;
+    function article(word) {
+      if (/^(one|once|euro|eul|ewe|uni(corn|cycle|form|fy|lateral|on|que|sex|t$|v)|us(er|ual|e)|ut(ensil|ili|op)|ureth|urol)/.test(word)) return "a";
+      return /^(?:[aeiou]|hour|honest|honor|heir)/.test(word) ? "an" : "a";
+    }
+    // In a world of talking objects, a noun can play the hero too.
+    function actor(name) {
+      const word = words[position++];
+      const a = article(word);
+      const hero = "a " + name;
+      switch (roles.get(word)) {
+        case "N": case "H": return a + " @";
+        case "A": return a + " @ " + name;
+        case "M": return hero + " made of @";
+        case "P": return hero + " juggling @";
+        case "U": return hero + " in search of @";
+        case "I": return hero + " who loves to @";
+        case "V": return hero + " trying to @ the moon";
+        case "D": return hero + " humming @";
+        default: return hero + " named “@”";
+      }
+    }
+    function prop(noun, vessel, target, sound) {
+      const word = words[position++];
+      const a = article(word);
+      const item = article(noun) + " " + noun;
+      switch (roles.get(word)) {
+        case "N": case "H": return a + " @";
+        case "A": return a + " @ " + noun;
+        case "P": case "M": return article(vessel) + " " + vessel + " of @";
+        case "U": return position % 2 ? item + " powered by @" : article(vessel) + " " + vessel + " of @";
+        case "I": return item + " that can @";
+        case "V": return item + " built to @ " + target;
+        case "D": return item + " that " + sound + " @";
+        default: return item + " marked “@”";
+      }
+    }
+    // Let a verb or adverb trigger the turning point instead of naming an object.
+    function action(verb, noun, target, move) {
+      switch (roles.get(words[position])) {
+        case "V": position++; return "I @ " + target;
+        case "I": position++; return "I start to @";
+        case "D": position++; return "I " + move + " @";
+        case "X": case "U": position++; return "I whisper “@”";
+        default: return "I " + verb + " " + prop(noun, "handful", "the stars", "whistles");
+      }
+    }
+    const n = words.length;
+    // Optional beats keep the ending in place for seven to ten words.
+    function detour(first, second) {
+      const extra = words.length - 6;
+      if (extra <= 0) return "";
+      let beat = " I duck under " + prop(first, "waterfall", "the sky", "sways");
+      if (extra >= 2) beat += " and leap over " + prop(second, "pile", "my shoes", "rattles");
+      if (extra >= 3) beat += ". I grab " + prop("rope", "sack", "the wind", "wiggles");
+      if (extra >= 4) beat += " and swing past " + prop("clock", "mountain", "time", "ticks");
+      return beat + ".";
+    }
+    const ending = text => $("digit").checked ? " " + text : "";
+    switch (scene) {
+      case 0:
+        return `I catch ${actor("fox")} stealing ${prop("crown", "jar", "the sun", "sings")} from my attic.`
+          + (n >= 5 ? ` I chase the thief past ${prop("statue", "fountain", "the rain", "dances")} and into ${prop("castle", "cloud", "the clouds", "floats")}.`
+            : n === 4 ? ` I chase the thief past ${prop("statue", "fountain", "the rain", "dances")}.` : "")
+          + detour("chandelier", "moat")
+          + ` ${n >= 6 ? action("toss", "coin", "the loot", "clap") : "I snap my fingers"} and the thief turns into ${prop("teapot", "puddle", "the floor", "hums")}!`
+          + ending("I find the loot in locker $.");
+      case 1:
+        return `At midnight, ${actor("conductor")} takes ${prop("pearl", "tin", "my ticket", "glows")} as my train fare.`
+          + (n >= 5 ? ` The train hurtles through ${prop("tunnel", "cloud", "the mountains", "howls")} and shrinks to the size of ${prop("button", "cup", "a flea", "buzzes")}.`
+            : n === 4 ? ` The train hurtles through ${prop("tunnel", "cloud", "the mountains", "howls")}.` : "")
+          + detour("luggage rack", "suitcase")
+          + ` ${n >= 6 ? action("shake", "bell", "the brakes", "whistle") : "The whistle blows"} and the whole train pops out of ${prop("pocket", "box", "my socks", "sneezes")}!`
+          + ending("We land on platform $.");
+      case 2:
+        return `At the circus, ${actor("magician")} hands me ${prop("wand", "bottle", "the audience", "sparkles")}.`
+          + (n >= 5 ? ` I tap ${prop("drum", "barrel", "the stage", "rumbles")} and a trapdoor opens under ${prop("trapeze", "heap", "the tent", "swings")}.`
+            : n === 4 ? ` I tap ${prop("drum", "barrel", "the stage", "rumbles")}.` : "")
+          + detour("tightrope", "cannon")
+          + ` ${n >= 6 ? action("wave", "scarf", "the spotlight", "bow") : n === 5 ? "I bow" : "A trapdoor opens"} and out of the hole springs ${prop("clown", "bucket", "the crowd", "giggles")}, wearing my face!`
+          + ending("My double bows to row $.");
+      case 3:
+        return `On a pirate ship, ${actor("parrot")} trades me ${prop("map", "pouch", "the compass", "rustles")} for my last gold coin.`
+          + (n >= 5 ? ` We sail past ${prop("lighthouse", "wave", "the sea", "blinks")} and dig up ${prop("chest", "crate", "the tide", "rattles")}.`
+            : n === 4 ? ` We sail past ${prop("lighthouse", "wave", "the sea", "blinks")}.` : "")
+          + detour("palm tree", "sandcastle")
+          + ` ${n >= 6 ? action("lift", "lid", "the treasure", "knock") : "A treasure chest bursts open"} and my coin rolls out, chased by ${prop("crab", "barrel", "our ship", "marches")}!`
+          + ending("We race to deck $.");
+      case 4:
+        return `For breakfast, ${actor("chef")} flips ${prop("pancake", "bowl", "the kitchen", "sizzles")} into the air.`
+          + (n >= 5 ? ` It bounces off ${prop("ceiling fan", "tower", "the stove", "spins")} and lands in ${prop("kettle", "pot", "the soup", "bubbles")}.`
+            : n === 4 ? ` It bounces off ${prop("ceiling fan", "tower", "the stove", "spins")}.` : "")
+          + detour("spatula", "toaster")
+          + ` ${n >= 6 ? action("drop", "spoon", "the pan", "stir") : "The timer rings"} and a baby dragon hatches from ${prop("egg", "cup", "my breakfast", "chirps")}!`
+          + ending("I wake up at table $.");
+    }
+  }
+
+  function renderStory(parts) {
+    const practice = revealed !== null;
+    const text = $("storyText");
+    text.replaceChildren();
+    $("story").hidden = !parts.length;
+    $("newStory").hidden = practice;
+    $("clues").hidden = !practice;
+    $("practiceHelp").hidden = !practice || clues;
+    $("clues").textContent = clues ? "Hide clues" : "Show clues";
+    $("clues").setAttribute("aria-expanded", String(clues));
+    text.hidden = !parts.length || (practice && !clues);
+    const cue = !text.hidden && personal?.mode === "clueOnly" ? personal.text : "";
+    $("cueText").textContent = cue;
+    $("cueText").hidden = !cue;
+    if (text.hidden) return;
+    let index = 0;
+    const hasDigit = $("digit").checked;
+    // Keep typed text separate from the story template so it cannot create placeholders.
+    for (const fragment of storyWithLines(parts.length - words.length).split(/([@$])/)) {
+      if (fragment !== "@" && fragment !== "$") {
+        text.append(fragment);
+        continue;
+      }
+      const suffix = fragment === "$";
+      const i = suffix ? parts.length - 1 : index++;
+      const link = !suffix && connectors.has(i - (parts.length - words.length));
+      const covered = practice && i >= revealed && !link;
+      const mark = document.createElement(covered ? "span" : "mark");
+      if (covered) {
+        mark.className = "gap";
+        mark.textContent = suffix ? "digit" : String(i + 1);
+        mark.setAttribute("aria-label", suffix ? "Hidden digit" : "Hidden word " + (i + 1));
+      } else if (suffix) mark.textContent = digit;
+      else mark.textContent = (hasDigit && i === parts.length - 1) ? parts[i].slice(0, -1) : parts[i];
+      if (link) mark.className = "linkWord";
+      text.append(mark);
+    }
+  }
+
+  function formatParts(parts, includeDigit) {
+    const result = parts.slice();
+    if (!result.length) return result;
+    if ($("caps").checked) result[0] = result[0].replace(/^./u, first => first.toUpperCase());
+    if (includeDigit && $("digit").checked) result[result.length - 1] += digit;
+    return result;
+  }
+
+  function formatted() {
+    if (!words.length && personal?.mode !== "full") return [];
+    return formatParts([...(personal?.prefix || []), ...words], true);
+  }
+
+  function installEditor() {
+    // Draft state exists only while the dialog is open. Applying always draws fresh words.
+    const editor = $("lineEditor");
+    const modes = {
+      initials: "Use the first letter or number of each word, preserving its case. Then add fresh random words.",
+      chosen: "Pick two words to put first, in the order you wrote them. Tap a selected word to replace it.",
+      full: "Keep every word in order. Spaces and punctuation become your chosen separator. Add fresh random words for extra strength.",
+      clueOnly: "Show your lines as a clue beside the story. Only random words and your chosen formatting go into the password."
+    };
+    let mode = "initials", tokens = [], selected = [];
+
+    function parseLines() {
+      const value = $("lines").value.normalize("NFC");
+      const parts = value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      return parts.join("\n");
+    }
+    function readWords(text) {
+      // Keep contractions as one token, and ignore surrounding punctuation.
+      return text.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*(?:['’][\p{L}\p{N}][\p{L}\p{N}\p{M}]*)*/gu) || [];
+    }
+    const ignored = new Set("the and that this from with was were for are have has had our your his her its she you they but how when where what then will every always love".split(" "));
+    function defaultPair() {
+      const order = tokens.map((word, i) => i);
+      const likely = order.filter(i => tokens[i].length > 2 && !ignored.has(tokens[i].toLowerCase()));
+      return [...new Set([...likely, ...order])].slice(0, 2).sort((a, b) => a - b);
+    }
+    function draft() {
+      const text = parseLines();
+      if (!text) return {error: "Write a line to get started."};
+      if (text.split("\n").length > 2) return {error: "Please limit your text to two lines."};
+      if (mode !== "clueOnly" && !tokens.length) return {error: "Include words or numbers to use this option."};
+      if (mode === "chosen" && selected.length !== 2) return {error: "Choose two words from your lines."};
+      const prefix = mode === "initials" ? [tokens.map(w => Array.from(w)[0]).join("")]
+        : mode === "chosen" ? selected.map(i => tokens[i]) : mode === "full" ? tokens.slice() : [];
+      return {mode, text, prefix, selected: selected.slice()};
+    }
+
+    function updatePreview() {
+      const data = draft();
+      $("applyLines").disabled = !!data.error;
+      $("preview").classList.toggle("error", Boolean(data.error && $("lines").value.trim()));
+      const full = mode === "full";
+      const fallback = !full && $("count").value === "0";
+      const selectedCount = full ? $("extra").value : $("count").value;
+      const count = fallback ? presets().standard : countValue(selectedCount);
+      const sep = full ? $("lineSep").value : $("sep").value;
+      const start = data.prefix?.length ? formatParts(data.prefix, false).join(sep) : "";
+      const pattern = mixed() && fallback ? "standard" : selectedCount === "auto" ? recentPattern : "";
+      const picks = pattern === "easy" ? "3 random words linked by mein and aur"
+        : pattern ? "Hinglish " + ($("theme").value === "trip" ? "travel sentence" : "café order")
+        : count + " random words";
+      const choices = [start, count ? picks : "", $("digit").checked ? "1 digit" : ""].filter(Boolean);
+      $("previewTitle").hidden = !!data.error;
+      $("preview").textContent = data.error || choices.join(" + ");
+      $("ownWarning").hidden = !full || count !== 0;
+      $("applyLines").textContent = full && count === 0 ? "Use my line" : "Generate password";
+      for (const [index, btn] of Array.from($("wordChoices").children).entries()) {
+        btn.setAttribute("aria-pressed", String(selected.includes(index)));
+      }
+    }
+    function refreshEditor() {
+      for (const id of Object.keys(modes)) $(id).setAttribute("aria-pressed", String(id === mode));
+      $("modeHelp").textContent = modes[mode];
+      $("fullConfig").hidden = mode !== "full";
+      const choices = $("wordChoices");
+      choices.replaceChildren();
+      choices.hidden = mode !== "chosen" || !tokens.length;
+      if (!choices.hidden) {
+        tokens.forEach((word, index) => {
+          const chip = document.createElement("button");
+          chip.textContent = word;
+          chip.dir = "auto";
+          chip.addEventListener("click", () => {
+            if (selected.includes(index)) selected = selected.filter(i => i !== index);
+            else {
+              if (selected.length === 2) selected.pop();
+              selected.push(index);
+              selected.sort((a, b) => a - b);
+            }
+            updatePreview();
+          });
+          choices.append(chip);
+        });
+      }
+      updatePreview();
+    }
+    function resetDraft() {
+      $("lines").value = "";
+      $("wordChoices").replaceChildren();
+      $("preview").textContent = "";
+      tokens = [];
+      selected = [];
+    }
+    function closeEditor() {
+      resetDraft();
+      if (editor.open) editor.close();
+    }
+    $("editLines").addEventListener("click", () => {
+      if (revealed !== null) return;
+      mode = personal?.mode || (mixed() ? "full" : "initials");
+      $("extra").value = $("count").value;
+      $("lineSep").value = personal?.mode === "full" || separatorChosen ? $("sep").value : "_";
+      $("lines").value = personal?.text || "";
+      tokens = readWords(parseLines());
+      selected = personal ? personal.selected.slice() : defaultPair();
+      refreshEditor();
+      editor.showModal();
+      $("lines").focus();
+    });
+    for (const id of Object.keys(modes)) {
+      $(id).addEventListener("click", () => { mode = id; refreshEditor(); });
+    }
+    $("lines").addEventListener("input", () => {
+      tokens = readWords(parseLines());
+      selected = defaultPair();
+      refreshEditor();
+    });
+    $("extra").addEventListener("change", updatePreview);
+    $("lineSep").addEventListener("change", updatePreview);
+    $("applyLines").addEventListener("click", () => {
+      const data = draft();
+      if (data.error) return;
+      personal = data;
+      if (mode === "full") {
+        $("sep").value = $("lineSep").value;
+        separatorChosen = true;
+      }
+      syncCount(mode === "full" ? $("extra").value : $("count").value, true);
+      closeEditor();
+      generate();
+    });
+    $("removeLines").addEventListener("click", () => {
+      personal = null;
+      syncCount($("count").value, false);
+      generate();
+      $("editLines").focus();
+    });
+    $("discard").addEventListener("click", closeEditor);
+    $("closeLines").addEventListener("click", closeEditor);
+    editor.addEventListener("cancel", resetDraft);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") closeEditor();
+    });
+    window.addEventListener("pagehide", closeEditor);
+    window.addEventListener("pageshow", () => { if (!editor.open) resetDraft(); });
+  }
+
+  function setCopied(done) {
+    $("copy").classList.toggle("copied", done);
+    $("copyLabel").textContent = done ? "Copied" : "Copy password";
+  }
+  function render(message = "") {
+    ++revision;
+    clearTimeout(timer);
+    setCopied(false);
+    const parts = formatted();
+    const sep = $("sep").value;
+    const practicing = revealed !== null;
+    const empty = !parts.length;
+    const generated = sentenceMode() ? "the sentence." : "the random words.";
+    const descriptions = {
+      initials: "Your initials come before " + generated,
+      chosen: "Your two words come before " + generated,
+      full: words.length ? "Your full line comes before " + generated : "Your full line, without random words.",
+      clueOnly: "Your lines appear only as a memory clue."
+    };
+    $("lineTools").hidden = practicing;
+    const hiddenOnLeave = practicing && away && revealed === 0 && !clues;
+    $("boardTitle").textContent = hiddenOnLeave ? "Password hidden" : practicing ? "Practice recall" : "Your password";
+    $("practiceHelp").textContent = hiddenOnLeave
+      ? "Wordroll hid your password and story when you left this tab. Choose Show all to see them again."
+      : "Try to recall the words in order. Reveal one at a time, or use the story for clues.";
+    $("show").className = hiddenOnLeave ? "primary" : "secondary";
+    $("next").className = hiddenOnLeave ? "secondary" : "primary";
+    $("lineLabel").textContent = personal && !practicing ? "Edit my lines" : "Use my own lines";
+    $("lineDescription").textContent = personal && !practicing
+      ? descriptions[personal.mode] : "Add your words or a clue.";
+    $("removeLines").hidden = !personal || practicing;
+    $("editLines").classList.toggle("active", !!personal && !practicing);
+    $("roll").hidden = $("practice").hidden = practicing;
+    $("copy").hidden = practicing || empty;
+    $("clear").hidden = $("stats").hidden = empty;
+    // With a personal line alone, encourage adding randomness first.
+    $("roll").className = !words.length ? "primary" : "secondary";
+    $("copy").className = !words.length ? "secondary" : "primary";
+    $("show").hidden = $("next").hidden = !practicing;
+    $("copy").disabled = $("practice").disabled = $("clear").disabled = empty;
+    const length = Array.from(parts.join(sep)).length;
+    $("length").textContent = empty ? "" : length + (length === 1 ? " character" : " characters");
+    updateStrength(parts);
+    $("phrase").classList.toggle("compact", parts.length < 5);
+    const box = $("phrase");
+    box.replaceChildren();
+    box.classList.toggle("empty", empty);
+    box.classList.toggle("long", length > 65);
+    if (empty) box.textContent = "Ready for a new password?";
+    parts.forEach((word, i) => {
+      if (i && sep === " ") box.append(" ");
+      const token = document.createElement("span");
+      const hint = practicing && clues && connectors.has(i - (parts.length - words.length));
+      if (practicing && i >= revealed && !hint) {
+        token.className = "blank";
+        token.textContent = String(i + 1);
+        token.setAttribute("aria-label", "Hidden word " + (i + 1));
+      } else {
+        // A digit attached to a fixed final word is still secret.
+        const hasSecretDigit = hint && i >= revealed && i === parts.length - 1 && $("digit").checked;
+        token.textContent = hasSecretDigit ? word.slice(0, -1) + "•" : word;
+        if (hint) token.className = "fixedHint";
+        if (i < parts.length - words.length) token.className = "personal";
+      }
+      if (sep !== " " && i < parts.length - 1) {
+        // Keep the separator with its preceding word when a long sentence wraps.
+        const unit = document.createElement("span");
+        const join = document.createElement("b");
+        join.className = "join";
+        join.textContent = sep;
+        unit.append(token, join);
+        box.append(unit, document.createElement("wbr"));
+      } else box.append(token);
+    });
+    renderStory(parts);
+    $("message").hidden = !message;
+    $("message").textContent = message;
+  }
+
+  function clearPhrase(message = "") {
+    personal = null;
+    syncCount($("count").value, false);
+    combinations = 1n;
+    connectors = new Set();
+    words = [];
+    digit = "";
+    clues = false;
+    scene = 0;
+    revealed = null;
+    render(message);
+  }
+  function announce(message) {
+    $("announce").replaceChildren(document.createTextNode(message));
+  }
+  function generate() {
+    if (!valid || !mixValid || !sentenceValid) {
+      clearPhrase("The embedded word list is incomplete. Use an intact copy of this file.");
+      return;
+    }
+    try {
+      const count = countValue();
+      const solo = count === 0 && personal?.mode === "full";
+      if (!solo && (!Number.isInteger(count) || count < 3 || count > 10)) throw new Error();
+      if (sentenceMode() && !solo) {
+        const generated = buildSentence($("preset").value === "strong");
+        words = generated.tokens;
+        connectors = generated.links;
+        combinations = generated.count;
+      } else {
+        connectors = new Set();
+        const pools = poolsFor(count);
+        if (pools.length !== count) throw new Error();
+        combinations = pools.reduce((size, pool) => size * BigInt(pool.length), 1n);
+        const picks = pools.map(pool => pool[randomIndex(pool.length)]);
+        words = mixed() && easy() && !solo ? [picks[0], "mein", picks[1], "aur", picks[2]] : picks;
+      }
+      digit = String(randomIndex(10));
+      scene = randomIndex(sceneCount);
+      clues = false;
+    } catch {
+      clearPhrase("Could not generate a secure phrase. Try a current browser with Web Crypto enabled.");
+      return;
+    }
+    revealed = null;
+    render();
+  }
+  $("newStory").addEventListener("click", () => {
+    if (!formatted().length || revealed !== null) return;
+    scene = (scene + 1) % sceneCount;
+    renderStory(formatted());
+    announce("New story. Your password is unchanged.");
+  });
+  $("clues").addEventListener("click", () => {
+    if (revealed === null) return;
+    away = false;
+    clues = !clues;
+    render();
+  });
+  $("english").addEventListener("click", () => setLanguage("english"));
+  $("hinglish").addEventListener("click", () => setLanguage("hinglish"));
+  function setLevel(key) {
+    $("preset").value = key;
+    const customCount = countValue() || presets().standard;
+    syncCount(key === "custom" ? customCount : presets()[key], false);
+    generate();
+  }
+  $("preset").addEventListener("change", () => setLevel($("preset").value));
+  $("theme").addEventListener("change", generate);
+  $("roll").addEventListener("click", () => {
+    if ($("count").value === "0") {
+      $("preset").value = "standard";
+      syncCount(presets().standard, false);
+    }
+    generate();
+    if (words.length) announce("New password and story generated.");
+  });
+  $("clear").addEventListener("click", () => { clearPhrase(); announce("Password, story and lines cleared."); $("roll").focus(); });
+  $("count").addEventListener("change", () => {
+    if ($("count").value === "auto") setLevel(recentPattern);
+    else {
+      $("preset").value = "custom";
+      generate();
+    }
+    if (formatted().length) announce("New password and story generated.");
+  });
+  $("sep").addEventListener("change", () => { separatorChosen = true; });
+  for (const id of ["sep", "caps", "digit"]) {
+    $(id).addEventListener("change", () => { if (formatted().length) render(); });
+  }
+  let away = false;
+  function conceal(switchedTabs = false) {
+    if (!formatted().length) return;
+    clues = false;
+    away = switchedTabs;
+    revealed = 0;
+    render();
+  }
+  function show() {
+    clues = false;
+    revealed = null;
+    render();
+    $("practice").focus();
+  }
+  $("practice").addEventListener("click", () => { conceal(); $("next").focus(); });
+  $("next").addEventListener("click", () => {
+    const length = formatted().length;
+    const visible = i => clues && connectors.has(i - (length - words.length))
+      && !(i === length - 1 && $("digit").checked);
+    while (revealed < length && visible(revealed)) revealed++;
+    revealed++;
+    while (revealed < length && visible(revealed)) revealed++;
+    if (revealed >= length) show();
+    else render();
+  });
+  $("show").addEventListener("click", show);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") conceal(true);
+  });
+  window.addEventListener("pagehide", () => clearPhrase());
+  $("copy").addEventListener("click", async () => {
+    const version = revision;
+    try {
+      await navigator.clipboard.writeText(formatted().join($("sep").value));
+      if (version !== revision) return;
+      $("message").hidden = true;
+      setCopied(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => setCopied(false), 2000);
+    } catch {
+      if (version === revision) render("Copy was blocked. Select the password and copy it manually.");
+    }
+  });
+  function openHelp(privacy) {
+    const dialog = $("help");
+    for (const section of dialog.querySelectorAll("details")) {
+      section.open = privacy && (section.id === "privacyInfo" || section.id === "sourceInfo");
+    }
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  $("how").addEventListener("click", () => openHelp(false));
+  $("privacy").addEventListener("click", () => openHelp(true));
+  $("closeHelp").addEventListener("click", () => $("help").close());
+  installEditor();
+  generate();
+})();
+</script>
+</body>
+</html>
